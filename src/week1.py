@@ -1,0 +1,200 @@
+"""Phân tích, phân tầng và lưu dữ liệu Bosch theo từng khối."""
+
+import argparse
+import csv
+import json
+import re
+from contextlib import ExitStack
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+FEATURE = re.compile(r"L(\d+)_S(\d+)_F(\d+)")
+SPLITS = ("train_full", "validation", "test", "train")
+RATIOS = np.array([60, 20, 20])
+
+
+def read_schema(path: Path) -> dict[str, str]:
+    with path.open(encoding="utf-8-sig", newline="") as source:
+        columns = next(csv.reader(source), [])
+    if len(set(columns)) != len(columns) or not {"Id", "Response"} <= set(columns):
+        raise ValueError("Tiêu đề cần có Id, Response và các tên cột duy nhất.")
+    return dict.fromkeys(columns, "float32") | {"Id": "int64", "Response": "Int8"}
+
+
+def read_chunks(path: Path, chunk_size: int, dtypes: dict[str, str]):
+    """Đọc CSV theo khối (chunk reading) với kiểu dữ liệu cho trước."""
+    with pd.read_csv(
+        path, dtype=dtypes, usecols=list(dtypes), chunksize=chunk_size,
+        encoding="utf-8-sig",
+    ) as reader:
+        yield from reader
+
+
+def labels_from(chunk: pd.DataFrame) -> np.ndarray:
+    labels = chunk["Response"]
+    if not labels.isin([0, 1]).all():
+        raise ValueError("Response chỉ được chứa hai nhãn 0 và 1.")
+    return labels.to_numpy(dtype=np.int8)
+
+
+def stratified_assignment(labels: np.ndarray, seed: int) -> np.ndarray:
+    """Gán từng dòng vào tập gốc rồi mới lấy mẫu tập huấn luyện."""
+    rng = np.random.default_rng(seed)
+    assignment = np.empty(len(labels), dtype=np.uint8)
+    for label in (0, 1):
+        rows = np.flatnonzero(labels == label)
+        rng.shuffle(rows)
+        # Phân bổ phần dư lớn nhất (largest remainder) trong mỗi lớp.
+        counts, remainders = np.divmod(len(rows) * RATIOS, 100)
+        missing = len(rows) - counts.sum()
+        counts[np.argsort(-remainders, kind="stable")[:missing]] += 1
+        train, validation, test = np.split(rows, np.cumsum(counts)[:2])
+        assignment[train] = 0
+        assignment[validation] = 1
+        assignment[test] = 2
+        if label == 0:
+            keep = (len(train) + 5) // 10
+            assignment[train[keep:]] = 3
+    return assignment
+
+
+def production_structure(columns: list[str]) -> pd.DataFrame:
+    """Trích mã dây chuyền (line), trạm (station) và đặc trưng (feature)."""
+    records = []
+    for column in columns:
+        match = FEATURE.fullmatch(column)
+        if match:
+            records.append((column, *map(int, match.groups())))
+    return pd.DataFrame(records, columns=["column", "line", "station", "feature"])
+
+
+def assignment_masks(codes: np.ndarray) -> dict[str, np.ndarray]:
+    return {
+        "train_full": (codes == 0) | (codes == 3),
+        "validation": codes == 1,
+        "test": codes == 2,
+        "train": codes == 0,
+    }
+
+
+def build_week1(
+    source: Path, output: Path, chunk_size: int = 5_000, seed: int = 42,
+) -> dict:
+    """Tạo báo cáo và Parquet với dung lượng bộ nhớ giới hạn theo khối."""
+    if chunk_size < 1:
+        raise ValueError("Kích thước khối phải lớn hơn 0.")
+    if output.exists():
+        raise FileExistsError(f"Thư mục kết quả đã tồn tại: {output}")
+
+    dtypes = read_schema(source)
+    columns = list(dtypes)
+    structure = production_structure(columns)
+    station_columns = {
+        key: group["column"].tolist()
+        for key, group in structure.groupby(["line", "station"], sort=True)
+    }
+    # Lượt đầu chỉ giữ mã sản phẩm và nhãn để phân tầng trên toàn bộ dữ liệu.
+    id_blocks, label_blocks = [], []
+    for chunk in read_chunks(source, chunk_size, {key: dtypes[key] for key in ("Id", "Response")}):
+        id_blocks.append(chunk["Id"].to_numpy())
+        label_blocks.append(labels_from(chunk))
+    if not label_blocks or not any(map(len, label_blocks)):
+        raise ValueError("CSV không có dòng dữ liệu.")
+    ids = np.concatenate(id_blocks)
+    labels = np.concatenate(label_blocks)
+    del id_blocks, label_blocks
+    if len(np.unique(ids)) != len(ids):
+        raise ValueError("Id phải duy nhất để tránh rò rỉ dữ liệu giữa các tập.")
+
+    assignment = stratified_assignment(labels, seed)
+    missing = np.zeros(len(columns), dtype=np.int64)
+    coverage = dict.fromkeys(station_columns, 0)
+    counts = {name: np.zeros(2, dtype=np.int64) for name in SPLITS}
+    schema = pa.schema([
+        (column, {"int64": pa.int64(), "Int8": pa.int8(), "float32": pa.float32()}[dtypes[column]])
+        for column in columns
+    ])
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent) as temporary:
+        staging = Path(temporary) / "results"
+        staging.mkdir()
+        offset = 0
+        with ExitStack() as stack:
+            writers = {
+                name: stack.enter_context(
+                    pq.ParquetWriter(staging / f"{name}.parquet", schema, compression="snappy")
+                )
+                for name in ("train", "validation", "test")
+            }
+            # Lượt hai phân tích toàn bộ cột và chỉ ghi các dòng thuộc từng tập.
+            for chunk in read_chunks(source, chunk_size, dtypes):
+                end = offset + len(chunk)
+                chunk_labels = labels_from(chunk)
+                if not (
+                    np.array_equal(chunk["Id"].to_numpy(), ids[offset:end])
+                    and np.array_equal(chunk_labels, labels[offset:end])
+                ):
+                    raise ValueError("Id hoặc Response thay đổi giữa hai lượt đọc.")
+                nulls = chunk.isna()
+                missing += nulls.sum().reindex(columns).to_numpy(dtype=np.int64)
+                for key, features in station_columns.items():
+                    coverage[key] += int((~nulls[features].all(axis=1)).sum())
+                for name, mask in assignment_masks(assignment[offset:end]).items():
+                    counts[name] += np.bincount(chunk_labels[mask], minlength=2)
+                    if name in writers and mask.any():
+                        table = pa.Table.from_pandas(
+                            chunk.loc[mask, columns], schema=schema, preserve_index=False,
+                        )
+                        writers[name].write_table(table)
+                offset = end
+        if offset != len(ids):
+            raise ValueError("Số dòng thay đổi giữa hai lượt đọc.")
+
+        pd.DataFrame({
+            "column": columns,
+            "dtype": [dtypes[column] for column in columns],
+            "missing_count": missing,
+            "missing_rate": missing / offset,
+        }).to_csv(staging / "columns.csv", index=False)
+        structure.to_csv(staging / "features.csv", index=False)
+        pd.DataFrame([
+            (line, station, len(features), coverage[(line, station)], coverage[(line, station)] / offset)
+            for (line, station), features in station_columns.items()
+        ], columns=["line", "station", "features", "observed_rows", "observed_rate"]).to_csv(
+            staging / "stations.csv", index=False,
+        )
+        summary = {
+            "rows": offset,
+            "columns": len(columns),
+            "seed": seed,
+            "chunk_size": chunk_size,
+            "labels": np.bincount(labels, minlength=2).tolist(),
+            "splits": {name: total.tolist() for name, total in counts.items()},
+        }
+        (staging / "summary.json").write_text(
+            json.dumps(summary, indent=2) + "\n", encoding="utf-8",
+        )
+        if output.exists():
+            raise FileExistsError(f"Thư mục kết quả đã tồn tại: {output}")
+        staging.rename(output)
+    return summary
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, default=Path("data/raw/train_numeric.csv"))
+    parser.add_argument("--output", type=Path, default=Path("data/processed/week1"))
+    parser.add_argument("--chunk-size", type=int, default=5_000)
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+    print(json.dumps(build_week1(args.input, args.output, args.chunk_size, args.seed), indent=2))
+
+
+if __name__ == "__main__":
+    main()

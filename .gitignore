@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Dữ liệu Bosch và tệp xác thực Kaggle
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+*.csv
+*.parquet
+*.zip
+.kaggle/
+kaggle.json
+access_token
