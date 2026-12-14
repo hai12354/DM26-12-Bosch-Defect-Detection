@@ -3,6 +3,7 @@
 import argparse
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
@@ -21,18 +22,23 @@ def download(output_dir: Path) -> Path:
     with TemporaryDirectory(dir=output_dir) as temporary:
         folder = Path(temporary)
         archive_name = f"{CSV_NAME}.zip"
-        subprocess.run(
-            ["kaggle", "competitions", "download", "-c", COMPETITION,
-             "-f", archive_name, "-p", str(folder)],
-            check=True,
-        )
-        with ZipFile(folder / archive_name) as archive:
+        archive_path = output_dir / archive_name
+        if not archive_path.is_file():
+            subprocess.run(
+                [sys.executable, "-m", "kaggle", "competitions", "download", "-c", COMPETITION,
+                 "-f", archive_name, "-p", str(folder)],
+                check=True,
+            )
+            archive_path = folder / archive_name
+        with ZipFile(archive_path) as archive:
             members = [
                 item for item in archive.infolist()
                 if not item.is_dir() and Path(item.filename).name == CSV_NAME
             ]
             if len(members) != 1:
                 raise ValueError(f"Cần đúng một tệp {CSV_NAME} trong ZIP.")
+            if shutil.disk_usage(output_dir).free < members[0].file_size:
+                raise OSError(f"Không đủ dung lượng trống để giải nén {CSV_NAME}.")
             temporary_csv = folder / CSV_NAME
             with archive.open(members[0]) as source, temporary_csv.open("wb") as sink:
                 shutil.copyfileobj(source, sink)

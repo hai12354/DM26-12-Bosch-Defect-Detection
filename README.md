@@ -15,6 +15,7 @@ Tuần 1 chuẩn bị dữ liệu và phân tích khám phá (exploratory data a
 | [requirements.txt](requirements.txt), [environment.yml](environment.yml) | Khai báo môi trường Python 3.11 và thư viện. |
 | `data/raw/`, `data/processed/` | Dữ liệu đầu vào và kết quả cục bộ. |
 | [CHECKLIST.md](CHECKLIST.md) | Tiến độ thực hiện và các bước xác minh. |
+| [WEEK1_ACCEPTANCE.md](WEEK1_ACCEPTANCE.md) | Báo cáo nghiệm thu tuần 1 trên máy chính. |
 
 ## Chạy trên máy chính
 
@@ -33,7 +34,7 @@ Cài sẵn Conda trên máy chính nếu chọn cách này. Chạy lệnh từ t
 
 ```powershell
 conda env create -f environment.yml
-conda activate bosch-week1
+conda activate bosch
 ```
 
 Hoặc dùng Python 3.11 đã cài trên máy chính. Ví dụ với Windows PowerShell:
@@ -47,7 +48,7 @@ python -m pip install -r requirements.txt
 Sau khi kích hoạt môi trường theo một trong hai cách, đăng ký nhân Jupyter (Jupyter kernel) và chạy kiểm thử. Bộ kiểm thử tự tạo đầu vào nhỏ nên có thể chạy trước khi tải dữ liệu.
 
 ```powershell
-python -m ipykernel install --user --name bosch-week1 --display-name "Python (bosch-week1)"
+python -m ipykernel install --user --name bosch --display-name "Python (bosch)"
 python -m pytest -q
 ```
 
@@ -55,11 +56,13 @@ python -m pytest -q
 
 Đăng nhập Kaggle, tham gia cuộc thi và chấp nhận điều khoản. Tạo thông tin xác thực API (API credentials) trong cài đặt tài khoản. Nếu dùng tệp xác thực kiểu cũ `kaggle.json`, đặt tệp ở `$HOME\.kaggle\kaggle.json` trên Windows. Nếu dùng token mới, cấu hình theo tài liệu Kaggle CLI và giữ bí mật token bên ngoài repository.
 
+`python -m kaggle auth login` mở quy trình xác thực bằng trình duyệt nếu muốn dùng OAuth.
+
 ```powershell
 python -m src.download
 ```
 
-Script tải `train_numeric.csv.zip` bằng Kaggle CLI và giải nén vào `data/raw/train_numeric.csv`. Nếu đã tải CSV thủ công, đặt tệp tại đường dẫn này. Dành đủ dung lượng đĩa cho tệp nén, CSV và kết quả Parquet trong lúc chạy.
+Script tải `train_numeric.csv.zip` bằng Kaggle CLI và giải nén vào `data/raw/train_numeric.csv`. Nếu đã tải ZIP qua trình duyệt, đặt vào `data/raw/train_numeric.csv.zip` rồi chạy cùng lệnh để giải nén. Nếu đã có CSV, đặt vào `data/raw/train_numeric.csv`. Dành đủ dung lượng đĩa cho tệp nén, CSV và kết quả Parquet trong lúc chạy. Với API token mới, có thể lưu token tại `$HOME\.kaggle\access_token`. Xem [trang dữ liệu cuộc thi](https://www.kaggle.com/competitions/bosch-production-line-performance/data) và [hướng dẫn Kaggle CLI](https://github.com/Kaggle/kaggle-cli/blob/main/docs/README.md).
 
 ### 4. Tạo báo cáo và mở notebook
 
@@ -68,7 +71,7 @@ python -m src.week1 --chunk-size 5000 --seed 42
 jupyter lab
 ```
 
-Trong JupyterLab, mở `notebooks/01_week1_bosch.ipynb`, chọn `Python (bosch-week1)` và chạy các ô theo thứ tự. Notebook dùng lại báo cáo nếu đã có, hoặc tạo báo cáo từ CSV khi chưa có.
+Trong JupyterLab, mở `notebooks/01_week1_bosch.ipynb`, chọn `Python (bosch)` và chạy các ô theo thứ tự. Notebook dùng lại báo cáo nếu đã có, hoặc tạo báo cáo từ CSV khi chưa có.
 
 Có thể giảm `--chunk-size` xuống `2000` nếu cần giảm bộ nhớ sử dụng. Khi chạy lại bằng CLI, chọn đường dẫn mới với `--output` để giữ kết quả cũ. Notebook đọc đường dẫn mặc định `data/processed/week1`; cập nhật biến `output` trong notebook nếu dùng đường dẫn khác.
 
@@ -84,11 +87,12 @@ Có thể giảm `--chunk-size` xuống `2000` nếu cần giảm bộ nhớ s�
 
 | Tệp trong `data/processed/week1/` | Nội dung |
 | --- | --- |
-| `summary.json` | Kích thước, seed, kích thước khối và số lượng nhãn theo thứ tự `[đạt, lỗi]`. `train_full` là số lượng Train trước lấy mẫu. |
+| `summary.json` | Kích thước, seed, số khối, bộ nhớ DataFrame lớn nhất, số lượng nhãn theo thứ tự `[đạt, lỗi]` và kết quả đối chiếu ID/nhãn trên Parquet. `train_full` là số lượng Train trước lấy mẫu. |
 | `columns.csv` | Kiểu đọc, số lượng và tỷ lệ thiếu của từng cột. |
 | `features.csv` | Ánh xạ đặc trưng sang mã dây chuyền, trạm và đặc trưng. |
 | `stations.csv` | Số đặc trưng, số dòng và tỷ lệ dòng có số đo theo trạm. |
 | `train.parquet` | Tập Train sau lấy mẫu giảm. |
 | `validation.parquet`, `test.parquet` | Hai tập đánh giá giữ nguyên thành phần sau phân tầng. |
+| `label_distribution.csv`, `labels.png`, `missing.png`, `stations.png` | Bảng phân bố nhãn và ba biểu đồ được lưu khi chạy notebook. |
 
 Các tệp Parquet giữ `Id` để đối chiếu sản phẩm và `Response` để đánh giá nhãn. Notebook dùng bảng tổng hợp để vẽ biểu đồ mà không cần nạp cả tệp Parquet vào bộ nhớ.
