@@ -13,8 +13,11 @@
 
 ## Chờ thực hiện trên máy chính
 
-- [ ] Tạo môi trường và xác thực Kaggle.
-- [ ] Chạy kiểm thử và ghi nhận kết quả thực tế.
+- [x] Tạo môi trường Conda `bosch` và cài các thư viện.
+- [ ] Xác thực Kaggle hoặc đặt tệp tải từ cuộc thi vào thư mục dữ liệu.
+- [x] Chạy kiểm thử trên dữ liệu giả lập và lưu kết quả thực thi notebook.
 - [ ] Tải và xử lý `train_numeric.csv`.
 - [ ] Chạy notebook, xem biểu đồ và đối chiếu phân bố nhãn với `summary.json`.
-- [ ] Xác nhận ba tệp Parquet đọc được và sẵn sàng làm đầu vào tuần 2.
+- [ ] Đối chiếu ba tệp Parquet với CSV Bosch, kiểm tra trùng ID và đo RAM đỉnh.
+
+Xem [báo cáo nghiệm thu](WEEK1_ACCEPTANCE.md) để theo dõi kết quả trên máy chính.

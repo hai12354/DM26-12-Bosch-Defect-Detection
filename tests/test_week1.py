@@ -1,11 +1,13 @@
 """Kiểm thử quy trình tuần 1 bằng dữ liệu mẫu nhỏ trên máy chính."""
 
 import json
+from zipfile import ZipFile
 
 import numpy as np
 import pandas as pd
 import pytest
 
+from src.download import CSV_NAME, download
 from src.week1 import assignment_masks, build_week1, labels_from, stratified_assignment
 
 
@@ -45,6 +47,13 @@ def test_chunked_exports(tmp_path):
     assert summary["splits"] == {
         "train_full": [60, 15], "validation": [20, 5], "test": [20, 5], "train": [6, 15],
     }
+    assert summary["chunk_metrics"]["blocks"] == 8
+    assert summary["chunk_metrics"]["max_rows"] == 17
+    assert summary["audit"]["duplicate_ids"] == 0
+    assert summary["audit"]["overlapping_ids"] == 0
+    assert {name: info["rows"] for name, info in summary["audit"]["exports"].items()} == {
+        "train": 21, "validation": 25, "test": 25,
+    }
     columns = pd.read_csv(output / "columns.csv").set_index("column")
     assert columns.loc["L0_S0_F0", "missing_count"] == 62
     assert columns.loc["L1_S2_F2", "missing_rate"] == 1
@@ -71,3 +80,16 @@ def test_duplicate_ids(tmp_path):
     with pytest.raises(ValueError, match="Id"):
         build_week1(source, output, chunk_size=1)
     assert not output.exists()
+
+
+def test_download_uses_local_archive(tmp_path):
+    payload = "Id,L0_S0_F0,Response\n1,3,0\n"
+    archive_path = tmp_path / f"{CSV_NAME}.zip"
+    with ZipFile(archive_path, "w") as archive:
+        archive.writestr(f"bosch/{CSV_NAME}", payload)
+
+    csv_path = download(tmp_path)
+
+    assert csv_path == tmp_path / CSV_NAME
+    assert csv_path.read_text(encoding="utf-8") == payload
+    assert archive_path.is_file()

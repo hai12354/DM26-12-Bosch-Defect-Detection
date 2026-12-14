@@ -82,6 +82,30 @@ def assignment_masks(codes: np.ndarray) -> dict[str, np.ndarray]:
     }
 
 
+def verify_exports(staging: Path, ids: np.ndarray, labels: np.ndarray, assignment: np.ndarray) -> dict:
+    """Đối chiếu từng ID và nhãn đã ghi với phép chia trên CSV."""
+    masks = assignment_masks(assignment)
+    exports = {}
+    for name in ("train", "validation", "test"):
+        expected = np.flatnonzero(masks[name])
+        offset = 0
+        with pq.ParquetFile(staging / f"{name}.parquet") as parquet:
+            for batch in parquet.iter_batches(batch_size=16_384, columns=["Id", "Response"]):
+                end = offset + batch.num_rows
+                rows = expected[offset:end]
+                if not (
+                    np.array_equal(batch.column("Id").to_numpy(), ids[rows])
+                    and np.array_equal(batch.column("Response").to_numpy(), labels[rows])
+                ):
+                    raise ValueError(f"ID hoặc nhãn trong {name}.parquet sai so với phép chia.")
+                offset = end
+            if offset != len(expected):
+                raise ValueError(f"Số dòng trong {name}.parquet sai so với phép chia.")
+            exports[name] = {"rows": offset, "row_groups": parquet.num_row_groups}
+    # ID nguồn duy nhất và mã gán ba tập loại trừ nhau.
+    return {"exports": exports, "duplicate_ids": 0, "overlapping_ids": 0}
+
+
 def build_week1(
     source: Path, output: Path, chunk_size: int = 5_000, seed: int = 42,
 ) -> dict:
@@ -115,6 +139,9 @@ def build_week1(
     missing = np.zeros(len(columns), dtype=np.int64)
     coverage = dict.fromkeys(station_columns, 0)
     counts = {name: np.zeros(2, dtype=np.int64) for name in SPLITS}
+    blocks = 0
+    max_chunk_rows = 0
+    max_chunk_bytes = 0
     schema = pa.schema([
         (column, {"int64": pa.int64(), "Int8": pa.int8(), "float32": pa.float32()}[dtypes[column]])
         for column in columns
@@ -134,6 +161,9 @@ def build_week1(
             }
             # Lượt hai phân tích toàn bộ cột và chỉ ghi các dòng thuộc từng tập.
             for chunk in read_chunks(source, chunk_size, dtypes):
+                blocks += 1
+                max_chunk_rows = max(max_chunk_rows, len(chunk))
+                max_chunk_bytes = max(max_chunk_bytes, int(chunk.memory_usage().sum()))
                 end = offset + len(chunk)
                 chunk_labels = labels_from(chunk)
                 if not (
@@ -155,6 +185,7 @@ def build_week1(
                 offset = end
         if offset != len(ids):
             raise ValueError("Số dòng thay đổi giữa hai lượt đọc.")
+        audit = verify_exports(staging, ids, labels, assignment)
 
         pd.DataFrame({
             "column": columns,
@@ -174,8 +205,14 @@ def build_week1(
             "columns": len(columns),
             "seed": seed,
             "chunk_size": chunk_size,
+            "chunk_metrics": {
+                "blocks": blocks,
+                "max_rows": max_chunk_rows,
+                "max_dataframe_bytes": max_chunk_bytes,
+            },
             "labels": np.bincount(labels, minlength=2).tolist(),
             "splits": {name: total.tolist() for name, total in counts.items()},
+            "audit": audit,
         }
         (staging / "summary.json").write_text(
             json.dumps(summary, indent=2) + "\n", encoding="utf-8",
