@@ -1,0 +1,12 @@
+{
+  "inputs": {
+    "lock": "6edd52c0ccb7d3dbb8aa521be6329d32e74667b114c215d9cb27059b23aea7b6",
+    "code": "67471c4e1d9c78fbbdf8e6efb4584d75284c36aa48a4da1b4c5017b82ce80f6b"
+  },
+  "files": {
+    "README.md": "bb032882006cedc237d82ca7c6b1106aa655ec63a02b4d563dd40f73857a19ed",
+    "validation_seeds.csv": "17e3c473e6bb39759a71c3da2c9a0c6e07dfbfd99b5dca2d0d5004223eabae45"
+  },
+  "seconds": 109.0765508000004,
+  "peak_rss_mib": 985.3203125
+}

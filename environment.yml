@@ -1,4 +1,5 @@
-name: bosch
+# Môi trường chung cho huấn luyện, notebook và xuất hồ sơ A4.
+name: dm12
 channels:
   - defaults
 dependencies:
@@ -6,3 +7,4 @@ dependencies:
   - pip
   - pip:
       - -r requirements.txt
+

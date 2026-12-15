@@ -1,0 +1,19 @@
+{
+  "inputs": {
+    "train": "167b8d3a480b1dd2b6055c5b98dee5a723eedfe7e5c7d4f4822ce1a37b863db0",
+    "validation": "8666753d45aff3d9c1ff4c850d8d92a218dd09a91a0633d2fc06a1106fa4f460",
+    "code": "5c20e980b3febd4c3eb582825a0146aebb907beceaf218c4fd7898abe484356c",
+    "route": "b84d13c3dcb494da5c2f45d86bc3a3737824db22b499fa2ceda7207449c60b88"
+  },
+  "files": {
+    "after.csv": "d5c5889bc8171d34fc109deb0035643383e05e3cb02dcb9a3e66ce8ece522428",
+    "before.csv": "61b997dc9ff9065b31fd7d14f22d5bcd3346149604a0e79164c334420e36c0aa",
+    "features.csv": "048152c047d4351f2fc003b4b55874248af4702f8d579f22b7150bfa64d2b77a",
+    "processor.joblib": "4d923201b10595be161a05f3170e95f19c8b18fd487d88b1827e43b2acb352aa",
+    "schema.csv": "3cdade16461daf6507de817eb19ee504a85d8b9ee4f3520909a17a03700d8342",
+    "train.npy": "5f4e67a1ed68d28f75be21716bda49b589a2437ea0930f51c7acede722a305ec",
+    "validation.npy": "0537c840aa608c940a188f28753eab09529e302e68f7b18f6d4cbd3123b4e641"
+  },
+  "seconds": 45.49851579999995,
+  "peak_rss_mib": 1109.796875
+}

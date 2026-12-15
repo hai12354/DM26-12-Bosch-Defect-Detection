@@ -1,0 +1,28 @@
+{
+  "inputs": {
+    "final": "8f50176b6989d3885d24958f11044b62d08465856aefdead54f0b6f885792fd8",
+    "mining": "df29b85f60ce32235d526e19b55ea5312950882e293d8987beaec6708add23bc",
+    "code": "e47629d2cc81b27cf674f1ccdd470b6c1faba1a421b21cc6ce8546993108abc6"
+  },
+  "files": {
+    "box.png": "50c233852bd7a1c62feb7aa5ae874d38cc0b24a181ef9f2414a398753bd06b9e",
+    "budgets.png": "38eec44bfad040c4f78cbe48dd58d16c54093b628c3240660cace1d26dbb73bd",
+    "captions.json": "4da439b3cfe4cdc5936816ef5e24526a2a38162d41b048eb6b0aa3e8be08c79d",
+    "correlation.png": "65997b6691df3397bf7739f355774a971038f79279d5aa1a6544fa89b3c7858f",
+    "features.png": "8a3b826e5553d5c8915f190b182a6915c9aebd677d0f57aecc3206e004eea778",
+    "importance.png": "4ad90fb08b03eea4dec0fcf9b71ade6162e80c8323bbe59cf7c50bed2876f252",
+    "labels.png": "6fa11306f81207d3d2d036b5bbc11b7c8a822c5c9017e45d5544c22c7d90a634",
+    "lines.png": "e91cd36a0e63aec2738c75c104fde99abbb9c0ebbe786e2b4ddd2be481bbe2f6",
+    "measurement_count.png": "07411a89c0f251bf7a7616978e83888287ff8b0bf4cd4477fa9281277ebd3d2a",
+    "missing.png": "427a287dabebcbbe5964df09d90f2b42e41fb62d8a24619557cbe5a176ad9fa0",
+    "missing_cells.png": "bc4fd4aa834e5bc5ed8e9c6f2c27a2da88faa7a08dc32cb5b643ac0f439ca611",
+    "observed.png": "e9a41e9007f527be6e775dc47c602d5128d98e25e7626bb011178380f7cda429",
+    "pr.png": "ca3bc24adc9cbdb22af53fd1967a73a0757fbcc8947b116d48a136d0590d0eae",
+    "score_IF.png": "f1ced2ff92ecb8322aa9781462e8818cf5b9b335f9e24de49da6cf3331a9eb95",
+    "score_LOF.png": "dad0fb99a1ad35e7dce9da3f21ac8140460d1d68fab35912a95a9c16c21ebcc7",
+    "stations.png": "ac22b8534cf17bc8ea4e2c2cd48509ab3f2611cf784609bea6bfc9f641c3349a",
+    "station_count.png": "97dece7d8489a7d5e46b6715680bf5700776ef62251cd49ec6c0c08a93dc8990"
+  },
+  "seconds": 6.762224600000081,
+  "peak_rss_mib": 299.15625
+}

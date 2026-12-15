@@ -23,6 +23,11 @@ def download(output_dir: Path) -> Path:
         folder = Path(temporary)
         archive_name = f"{CSV_NAME}.zip"
         archive_path = output_dir / archive_name
+        bundle = output_dir / f"{COMPETITION}.zip"
+        if not archive_path.is_file() and bundle.is_file():
+            archive_path = folder / archive_name
+            with ZipFile(bundle) as outer, outer.open(archive_name) as source, archive_path.open("wb") as sink:
+                shutil.copyfileobj(source, sink, length=1024 * 1024)
         if not archive_path.is_file():
             subprocess.run(
                 [sys.executable, "-m", "kaggle", "competitions", "download", "-c", COMPETITION,

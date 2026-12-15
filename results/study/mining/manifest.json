@@ -1,0 +1,22 @@
+{
+  "inputs": {
+    "prep": "7133f337d25ae890b561d73d79c6918643390f5ecbfce4b2172e4244eb3aec29",
+    "code": "4d4b4da4e22a9d37c71488c76c027dd9d8d91ceb4380c52037687d4d34c4313f"
+  },
+  "files": {
+    "by_class.csv": "26b387873e3f94c5c568e085ea2aa87c7b02e520b3e8dc7c71285800a10b6806",
+    "coobserved.csv": "3aef13c01488b99121c5cf4583ab63c61ca36fc620d1854cc0d1fa72d73b1d13",
+    "correlation.csv": "34e2d1129d25a8b0bd18b583968dd52c016508056912546852fe09ba90b7083d",
+    "descriptive.csv": "63e79ebdae4652525bd9409192a93a7a93f00fc75fe37941ab1d0062f9d01656",
+    "measurement_count.csv": "0ce755abedcadf0162305110ac106621bc4f2a8a47e85921c6c2c63eca353faa",
+    "rules.csv": "577525f244a09bffa89f78bbe7dc4919fbdb027616e440ba659e4b550f5a46e8",
+    "station_count.csv": "6cba0dd39fc2e407406a738a5a91b66648c7b301a87acc5f5b5ffbb65f58b58c",
+    "support_grid.csv": "a84bf5364f993c2a2c1a037d0484e7607d8fa42687e8108580509e455da87344",
+    "train_routes.csv": "ce0c643e2b10815342176b84d7330fd52a2c5486f9da185bdf5f31eb0332de7e",
+    "train_stations.csv": "09bd44d527434a9cd697b00419e4c2d8ef24a5fb01c9eba45b2e42b0116845a2",
+    "validation_routes.csv": "da9a377d5df9a4a4a789d63a9c9e55c579c1959c253fa5ce767daaaeef999e0b",
+    "validation_stations.csv": "9011d166d7a9d25ac7c9abab0b585f9d4ce71fc8facb8984d0a00e6077e48dc2"
+  },
+  "seconds": 65.3957462999997,
+  "peak_rss_mib": 804.00390625
+}

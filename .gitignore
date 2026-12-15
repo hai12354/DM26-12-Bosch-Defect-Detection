@@ -233,3 +233,17 @@ __marimo__/
 .kaggle/
 kaggle.json
 access_token
+/results/models/*
+!/results/models/.gitkeep
+!/results/tables/*.csv
+/results/logs/
+/results/**/*.npy
+/results/**/*.joblib
+/results/*/*-*/
+!/results/study/*/*.csv
+
+# IDE, Jupyter và tệp tạm
+.virtual_documents/
+/anaconda_projects/
+*.tmp
+*.bak

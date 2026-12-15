@@ -1,0 +1,25 @@
+{
+  "inputs": {
+    "prep": "7133f337d25ae890b561d73d79c6918643390f5ecbfce4b2172e4244eb3aec29",
+    "code": "d4d445f061fa4ac08f459ea7b1551975d1e0f04a5b0eee386e564e7e6698f84c",
+    "isolation_forest": "c25a8f8f5c980dc921908b8090971816bf2cd48b6208575ddbb2e16cd6e32a59",
+    "lof": "ab909edf65cc455e7d3d3aea62329c360c582c2dbd2c387c7a1ee7d6ddd7ad6d",
+    "baseline": "b6aa5985ace53906bf6e4ec83a6d0fe8649f2f6f79dc7bf9821f21aee8a0f1e0",
+    "evaluation": "7530d0ef29a8dc4fc6a3543c3949c03ced57b1f117ec385a734f78cc4e133cb6"
+  },
+  "files": {
+    "IF.joblib": "909cad1bf9f8942cc916c6a023d54746d32ef1751c45cda865c1c5bdb26cd7e1",
+    "importance.csv": "215d1050b6fb53451849323e0843b3e317ce7cf52e8b936d673f060e3b0ebd0a",
+    "lock.json": "29f62baf4d7a21461171e54f9341c0698fe3026b4fe76848c26501cb1da660dc",
+    "LOF.joblib": "550a5b227f1c489f3b23e8ae60c4d5d71b0b724df547462f92c885d67f3bf324",
+    "RF10.joblib": "78ddbb4e1e246ded155849bfef4096c81fa1e9b23d97f69e590d307a9af01f4b",
+    "RF100.joblib": "6e94aef6febe5c5aef55a495ba0349ae9da9cdf87c45a5b94162f6a11483a4b8",
+    "RF25.joblib": "836f0da27cde9ca7ccfc7c5cedc2c23c85deaa131f6a5d5e86ed6b49c8caf424",
+    "RF50.joblib": "88c52dfd6fdc5a547645a58efe48cd9a8a8d497b5bda7e214626b43a986cef8e",
+    "trials.csv": "961a55bb0ab8b01d9eca21b84977515f986133bb75473fcf7304b91316807568",
+    "validation.csv": "fb130ee254ba29edbc83e31f9cda57b36787dbf05cbaf2b5fd6e01fafe91fd49",
+    "validation_scores.parquet": "513b566014f77348cf9495260b6bc9c00454d89bd7ab64a971ef0c8219d8143f"
+  },
+  "seconds": 135.5064596000002,
+  "peak_rss_mib": 1012.85546875
+}

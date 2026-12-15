@@ -1,35 +1,17 @@
-# Nghiệm thu tuần 1 · Bosch Production Line Performance
+# Nghiệm thu tuần 1 · PASS ngày 14/12/2026
 
-**Trạng thái ngày 10/12/2026 — Đã kiểm thử dữ liệu giả lập trên máy chính, chờ nghiệm thu dữ liệu Bosch.**
+Trong lần chạy toàn kỳ, run_all.py đã đối chiếu lại từng Id và Response với CSV và seed 42. EDA phục vụ quyết định mô hình dùng Train, gồm thống kê các phép đo, ngoại lệ theo IQR, độ thiếu theo trạm, phân phối theo nhãn và tương quan trên các dòng đồng quan sát. [Đối chiếu](results/study/audit/audit.json) · [Notebook EDA](notebooks/01_week1_bosch.ipynb).
 
-## Máy và tài nguyên
+Đã chạy trên CSV Bosch 2.139.901.506 byte bằng Python 3.11.18 trong Conda dm12. Hai notebook 01 đã thực thi. Bộ kiểm thử tuần 1 đạt 8/8 trong 5,08 giây.
 
-| Mục | Kết quả |
-| --- | --- |
-| Hệ điều hành | Windows |
-| GPU xác nhận bằng `nvidia-smi` | GeForce RTX 3060, 12.288 MiB VRAM |
-| RAM Windows nhận diện | Khoảng 7,87 GiB, còn 1,37 GiB tại thời điểm kiểm tra |
-| Dung lượng trống ổ D chứa dự án | Khoảng 51,56 GiB |
-| Conda và Python có sẵn | Conda 25.5.1, Python 3.13.5 trong môi trường `base` |
-| Môi trường tuần 1 | `bosch` tại `E:\anaconda3\envs\bosch`, Python 3.11.13 |
+| Tập | Đạt | Lỗi |
+| --- | ---: | ---: |
+| CSV gốc | 1.176.868 | 6.879 |
+| Train trước lấy mẫu | 706.121 | 4.127 |
+| Train sau lấy mẫu | 70.612 | 4.127 |
+| Validation | 235.374 | 1.376 |
+| Test | 235.373 | 1.376 |
 
-Windows chặn bản Python tải từ Conda-forge. Bản Python 3.11.13 từ kênh Anaconda `defaults` chạy được và đã cài đủ thư viện trong `requirements.txt`. `environment.yml` dùng kênh `defaults`.
+Id nằm trong [4, 2367495]. Response là nhãn kiểm tra cuối. Trong 970 cột có 968 phép đo float32 của 50 trạm thuộc 4 dây chuyền. Đã đọc lại từng Id và Response trên cả ba Parquet, đối chiếu phép chia seed 42 và kiểm tra lược đồ Arrow. Không gặp Id trùng hoặc giao giữa các tập. Dữ liệu số chỉ cho biết trạm có phép đo. Dữ liệu thiếu tại toàn bộ trạm chưa chứng minh sản phẩm bỏ qua trạm đó.
 
-## Kiểm thử giả lập
-
-- `python -m pytest -q` trên `bosch` cho kết quả **7 bài kiểm thử đạt trong 17,44 giây**, gồm cả giải nén ZIP cục bộ, kiểm tra nhãn, phân tầng, lấy mẫu và ID trùng.
-- Lần chạy notebook dùng 125 dòng, 5 cột và seed 42. Lượt đọc đầy đủ có 8 khối, mỗi khối tối đa 17 dòng. DataFrame khối lớn nhất dùng 506 byte theo pandas. Đây là dung lượng DataFrame, còn mức RAM đỉnh của tiến trình trên dữ liệu Bosch đang chờ đo.
-- Ba tệp Parquet đã được mở lại và đối chiếu từng ID, nhãn với dữ liệu đầu vào theo kết quả phân tầng. Số ID trùng và số ID giao nhau giữa các tập đều bằng 0.
-- Kernel Jupyter `Python (bosch)` đã được đăng ký. Notebook chạy thành công với kernel này và đã lưu notebook thực thi, ba biểu đồ PNG, các bảng CSV, `summary.json` và Parquet trong `data/processed/week1_synthetic/`.
-
-| Tập | Đạt | Lỗi | Tổng |
-| --- | ---: | ---: | ---: |
-| Toàn bộ | 100 | 25 | 125 |
-| Train trước lấy mẫu | 60 | 15 | 75 |
-| Train sau lấy mẫu | 6 | 15 | 21 |
-| Validation | 20 | 5 | 25 |
-| Test | 20 | 5 | 25 |
-
-## Dữ liệu Bosch
-
-Lệnh tải `train_numeric.csv.zip` qua Kaggle CLI trả về `Authentication required to call the Kaggle API`. Thư mục `data/raw/` chưa có ZIP hoặc CSV tại thời điểm kiểm tra. Các mục còn mở gồm lần chạy đầy đủ với số đo RAM đỉnh, EDA và nhận xét tiếng Việt theo số liệu Bosch, bảng phân tầng và lấy mẫu, cùng đối chiếu Parquet trên dữ liệu thật.
+Hai lượt quét cùng bước ghi và đối chiếu mất 329,50 giây. Lượt đầu mất 46,69 giây. Khối lớn nhất chiếm 18,51 MiB trong pandas. Đỉnh bộ nhớ vật lý của tiến trình Windows quan sát được trong lúc chạy ít nhất 490 MiB. Xem [năm biểu đồ, phân tích lặp hồ sơ đo và nhận xét](reports/week1/EDA.md).

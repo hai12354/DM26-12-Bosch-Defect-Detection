@@ -1,0 +1,35 @@
+{
+  "inputs": {
+    "01_load_data.ipynb": "3f135f6cfb9a1e9c4238bbe710a733cc2f3b4a112ef8f329b28c9bab35e9ad50",
+    "01_week1_bosch.ipynb": "a1d937d8ed1116c035df6e8691bb3aa4bb9688b1aa305068e9c8e856e59ab6dc",
+    "02_preprocessing.ipynb": "45c030c0e10f670b1e7c5d0964c1d1810a96a8658088771ba3b9a8a335f8a9c5",
+    "03_feature_engineering.ipynb": "6527476c391aae05e0b6024b4d7f63ac82bac711e2b93b1c95356ba32acc29cb",
+    "04_baseline.ipynb": "28c6b73e613bb7e33e0ac3ff86a1f32c570945eebd20c00d3c621c5d201ae7ca",
+    "05_isolation_forest.ipynb": "39a2ace01eaf5b75fdff3e49f7f91cc7c5ae175fd1c32248b7889891d72d75bd",
+    "06_lof.ipynb": "387ba1dcca23187a4b8987452a57401ae5ed9b729ef83a000c5304c31aea2bef",
+    "07_evaluation.ipynb": "3f7dd543218a492385127c93180d638b506bfc11e8243799d0e2baa4ff8ba6b4",
+    "08_random_forest.ipynb": "90ad00bad32f4c36e6e128f40345795fa9bad0c9d1adb03033cd82f7a8c49d52",
+    "09_label_budget.ipynb": "cbd11c6afab8f1d690cb65434749d72b4c7742108e92b0df070339633093024c",
+    "10_cases.ipynb": "b03c8c40e45d0fb5b71b926ad36faf83b45cfe2301236f72a4c286363ddb7e80",
+    "11_rules.ipynb": "b0c7d555240f45734a1df781c1eb8a74911374a9ce0a7c0b34e33be35aecf421",
+    "figures": "b1f869584e51ec88f3f3d6a5fbbb2736045a2492f7339d215ab2f951f570db75",
+    "audit": "b3e6a3102d92d2afd26cbdc3028f1635bf46e001596bc91ea348024c71fa87fc",
+    "labels.png": "b3d8546ae19b49a280c1d8e3972687cc514081b640f318df7b5805a11695ff76"
+  },
+  "files": {
+    "01_load_data.ipynb": "3f72e72a2bd369f3d57ba6f751b8831c4b9f87460ad3d7f1fd00d44998921eb4",
+    "01_week1_bosch.ipynb": "4bb8cd8a9461b5d2942448d2b74b67e71b36d972d79d4d1ef9b5c3f043de38d0",
+    "02_preprocessing.ipynb": "d747732ead043f2a728e931034b2e36a3206815a77302e2d368c7612ae013359",
+    "03_feature_engineering.ipynb": "5272770cdd7952b7bc5ba3d0e602316f3332017e4de9c2951dab391899c3db4b",
+    "04_baseline.ipynb": "9bd2eec81bba4d2f3857e6db1daaac90866a249687e9cdd5fe4bd51d9c250da7",
+    "05_isolation_forest.ipynb": "f5bfbb808e48a0d4f4706bf29a1cda70dbc3b66264b0be1303d7783ea2c31065",
+    "06_lof.ipynb": "48550f21bc939ebfefd8e4f85e76fe47b955ecaeb62159e6d43c140831324bf8",
+    "07_evaluation.ipynb": "a02f8a76300a80c055ca48a67439dd3038fc482e4c622e5750715bdfd7de3a78",
+    "08_random_forest.ipynb": "fe8fb3398d6008dc529e996b800000bc16008948fc443697c24f0544ab51cae7",
+    "09_label_budget.ipynb": "0d2b3336aaf9ea7e9233fcde5c33f4effb478831e45ab8577405fe6a9adb9983",
+    "10_cases.ipynb": "4f3546558c1ea55a3cad3367b14f9de874d17c46b052a8644a2ce36a82fd53e0",
+    "11_rules.ipynb": "21bb1a072b023d93e39adb498eef51c72e237bf6c184d5ea4e8ea4732673b8e0"
+  },
+  "seconds": 53.907539600000746,
+  "peak_rss_mib": 281.46484375
+}
