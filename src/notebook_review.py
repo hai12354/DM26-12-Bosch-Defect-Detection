@@ -1,8 +1,11 @@
 """Chạy bộ notebook chính thức từ dữ liệu đã khóa, lưu đầu ra tại notebooks/."""
 import argparse
+import base64
+from io import BytesIO
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
 from tempfile import TemporaryDirectory
@@ -11,6 +14,7 @@ from time import perf_counter
 import nbformat
 from nbclient import NotebookClient
 from jupyter_client import KernelManager
+from PIL import Image
 
 from src.study_stage import digest
 
@@ -37,6 +41,10 @@ def dependencies(study, folder=SOURCE):
     for name in ("audit", "prepare", "mining", "models", "sensitivity", "final"):
         deps[name] = study/name/"manifest.json"
     deps["notebook_display.py"] = ROOT/"src/notebook_display.py"
+    deps["notebook_review.py"] = Path(__file__)
+    deps["week2_original_test"] = ROOT / "results/tables/test.csv"
+    for name in ("summary.json", "columns.csv"):
+        deps[name] = ROOT / "data/processed/week1" / name
     return deps
 
 
@@ -62,11 +70,35 @@ def snapshot(study=STUDY):
     return records
 
 
+def refresh_checks(notebook):
+    """Cập nhật phần tính đối chiếu từ đúng lần chạy vừa hoàn thành."""
+    for current, following in zip(notebook.cells, notebook.cells[1:]):
+        for out in current.get("outputs", []):
+            check = out.get("metadata", {}).get("bosch_check")
+            if check:
+                if following.cell_type != "markdown" or not following.source.startswith("**Nhận xét"):
+                    raise ValueError("Thiếu ô diễn giải sau kết quả.")
+                marker = "\n\n**Tính đối chiếu.** "
+                following.source = following.source.partition(marker)[0] + marker + check
+
+
 def inspect(notebook):
-    stats = dict(cells=len(notebook.cells), tables=0, figures=0, notes=0)
-    for cell in notebook.cells:
+    cells = notebook.cells
+    stats = dict(cells=len(cells), markdown=sum(c.cell_type == "markdown" for c in cells),
+                 tables=0, figures=0, notes=0, questions=0)
+    questions = re.findall(r"(?m)^(\d+)\. \*\*[^\n]+?\?\*\* .+", cells[-2].source)
+    stats["questions"] = len(questions)
+    if (len(questions) < 15 or list(map(int, questions)) != list(range(1, len(questions)+1))
+            or "1–2 phút" not in cells[-1].source):
+        raise ValueError("Kiểm tra lại phần vấn đáp và tóm tắt.")
+    for i, cell in enumerate(cells):
         if cell.cell_type != "code":
             continue
+        if not i or cells[i-1].cell_type != "markdown" or len(cells[i-1].source) < 100:
+            raise ValueError(f"Thiếu hướng dẫn trước ô {i+1}.")
+        if cell.outputs and (i+1 == len(cells) or cells[i+1].cell_type != "markdown"
+                             or not cells[i+1].source.startswith("**Nhận xét")):
+            raise ValueError(f"Thiếu nhận xét Markdown sau ô {i+1}.")
         if cell.execution_count is None:
             raise ValueError("Có ô mã chưa chạy.")
         pending = False
@@ -80,10 +112,22 @@ def inspect(notebook):
             if pending and not note:
                 raise ValueError("Bảng hoặc hình thiếu nhận xét liền sau.")
             if table or figure:
+                if table:
+                    html = data["text/html"]
+                    if "<caption>" not in html or "<td " not in html or "<th " not in html:
+                        raise ValueError("Bảng rỗng hoặc thiếu tiêu đề.")
+                if figure:
+                    with Image.open(BytesIO(base64.b64decode(data["image/png"]))) as image:
+                        image.load()
+                        if min(image.size) < 150 or image.convert("L").getextrema()[0] == 255:
+                            raise ValueError("Hình trống hoặc quá nhỏ.")
                 stats["tables"] += int(table)
                 stats["figures"] += int(figure)
                 pending = True
             elif note:
+                check = out["metadata"].get("bosch_check")
+                if not check or not cells[i+1].source.endswith(check):
+                    raise ValueError(f"Phép đối chiếu chưa đồng bộ ở ô {i+1}.")
                 commentary = data["text/markdown"]
                 if not all(label in commentary for label in ("**Ý nghĩa của kết quả.**", "**Hướng phát triển.**")):
                     raise ValueError("Nhận xét thiếu diễn giải kết quả hoặc hướng phát triển.")
@@ -155,6 +199,7 @@ def execute_books(study, out, source=SOURCE):
         finally:
             if manager.has_kernel:
                 manager.shutdown_kernel(now=True)
+        refresh_checks(notebook)
         nbformat.validate(notebook)
         stats[path.name] = inspect(notebook)
         nbformat.write(notebook, out/path.name)
@@ -166,13 +211,15 @@ def acceptance(stats, seconds, locked, checked):
     rows = ["# Nghiệm thu notebook học thuật DM26-12", "",
             f"Đã chạy tuần tự bằng Python {sys.version.split()[0]} trong Conda dm12. "
             f"Mỗi notebook dùng nhân mới, xóa toàn bộ đầu ra cũ trước khi chạy. Thời gian chạy notebook {seconds:.1f} giây.",
-            "", "| Notebook theo thứ tự thực thi | Ô | Bảng | Hình | Nhận xét động | Thực thi | Lỗi |",
-            "| --- | ---: | ---: | ---: | ---: | --- | --- |"]
-    for name, s in stats.items():
-        rows.append(f"| [{name}](notebooks/{name}) | {s['cells']} | {s['tables']} | {s['figures']} | {s['notes']} | PASS | 0 |")
-    totals = {key: sum(s[key] for s in stats.values()) for key in ("cells", "tables", "figures", "notes")}
-    rows.append(f"| **Tổng {len(stats)} notebook** | {totals['cells']} | {totals['tables']} | {totals['figures']} | {totals['notes']} | PASS | 0 |")
+            "", "| Notebook theo thứ tự thực thi | Ô | Markdown | Bảng | Hình | Nhận xét động | Câu hỏi | Thực thi | Lỗi |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |"]
+    keys = ("cells", "markdown", "tables", "figures", "notes", "questions")
+    totals = {key: sum(s[key] for s in stats.values()) for key in keys}
+    for name, s in [*stats.items(), ("Tổng", totals)]:
+        title = f"[{name}](notebooks/{name})" if name in stats else f"**Tổng {len(stats)} notebook**"
+        rows.append(f"| {title} | " + " | ".join(str(s[k]) for k in keys) + " | PASS | 0 |")
     rows.extend(["", "Bảng và hình được đếm từ đầu ra HTML và PNG thực tế. Mỗi đầu ra có đúng một nhận xét Markdown ngay sau trong cùng ô, gồm kết quả quan sát, ý nghĩa và hướng phát triển cụ thể. Kết luận và đáp án vấn đáp được tính riêng khỏi số nhận xét.",
+                 "Mỗi bảng có tiêu đề và ô dữ liệu, mỗi hình được giải mã và kiểm tra kích thước. Sau mỗi ô có kết quả là một ô Markdown riêng. Nhận xét động cập nhật khi chạy trong Jupyter. Phần Tính đối chiếu trong ô Markdown được cập nhật bằng lệnh nghiệm thu bên dưới từ siêu dữ liệu của chính kết quả đó.",
                  f"Đã xác minh {locked} dấu vân tay trước và sau thực thi. Các bảng so sánh, cấu hình, mô hình, điểm Test và Parquet gốc khớp bản đã nghiệm thu. Bộ notebook chính thức duy nhất nằm tại `notebooks/`, gồm cả đầu ra, và được ghi dấu vân tay tại `results/study/notebooks_manifest.json`.",
                  f"Đối chiếu độc lập {checked} dòng kết quả Validation và Test từ các điểm đã lưu. Đã kiểm tra số lượt, TP/FP/FN, precision, recall, MCC, AP, diện tích PR hình thang và ROC-AUC.",
                  "", "## Chạy lại", "", "Từ thư mục dự án, thực hiện:", "", "```powershell", "conda activate dm12",

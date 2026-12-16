@@ -1,5 +1,7 @@
 # Nghiệm thu tuần 2 · PASS ngày 14/12/2026
 
+[Báo cáo vấn đáp tuần 2 và kịch bản 5 phút](reports/week2/BAO_CAO_VAN_DAP_TUAN_2.md) · [Nghiệm thu notebook hiện tại](NOTEBOOK_ACCEPTANCE.md)
+
 ## Đối chiếu với thí nghiệm cuối kỳ
 
 Bản đầu dùng trung bình và 532 cột. Bản cuối dùng trung vị, chỉ học bộ xử lý trên sản phẩm đạt và thêm bốn cờ dây chuyền thành 536 cột. Trong cùng 2.367 lượt kiểm tra Test, IF tìm được 20 lỗi, LOF 12 và ngẫu nhiên 15. Việc chọn cấu hình IF/LOF có dùng nhãn Validation. [Cấu hình đã khóa](results/study/models/lock.json) · [Bảng kết quả cuối kỳ](results/study/final/budgets.csv).
