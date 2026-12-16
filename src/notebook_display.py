@@ -5,13 +5,14 @@ import matplotlib.pyplot as plt
 from IPython.display import Image, Markdown, display
 
 
-def note(text, *, interpretation=None, next_step=None):
+def note(text, *, interpretation=None, next_step=None, evidence=None):
+    """Gửi phép đối chiếu cho ô Markdown liền sau khi xuất bản notebook."""
     paragraphs = ["**Nhận xét.** " + text]
     if interpretation:
         paragraphs.append("**Ý nghĩa của kết quả.** " + interpretation)
     if next_step:
         paragraphs.append("**Hướng phát triển.** " + next_step)
-    display(Markdown("\n\n".join(paragraphs)))
+    display(Markdown("\n\n".join(paragraphs)), metadata={"bosch_check": evidence} if evidence else {})
 
 
 def table(frame, title, formats=None):

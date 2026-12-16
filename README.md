@@ -377,34 +377,36 @@ Luật đứng đầu theo lift Train có support rất thấp: 87 lỗi trên 7
 
 ## 9. Notebook
 
-Bộ notebook chính thức nằm duy nhất tại `notebooks/`, gồm cả đầu ra bảng, hình và nhận xét; bộ 60 câu vấn đáp được tổng hợp trong `reports/final/VAN_DAP.md`. Mỗi notebook được chạy bằng nhân mới, xóa đầu ra cũ trước khi chạy.
+Bộ chính thức tại `notebooks/` gồm cả mã, bảng, hình và nhận xét đã thực thi. Mỗi notebook có **15 câu hỏi kèm đáp án** và một phần trình bày **1–2 phút**. Tổng cộng 180 câu trong notebook. [Bộ ôn tập cuối kỳ](reports/final/VAN_DAP.md) là tài liệu riêng gồm 60 câu.
+
+**Ôn tuần 2.** Xem [báo cáo và kịch bản 5 phút](reports/week2/BAO_CAO_VAN_DAP_TUAN_2.md), sau đó mở các notebook 02–07. Bảng 4 trong notebook 07 tách kết quả tuần 2 ban đầu (532 biến) và cuối kỳ (536 biến). Trong quy trình tính toán, các cờ tuyến luôn được tạo từ mặt nạ gốc trước khi điền thiếu.
 
 | Thứ tự | Notebook | Nội dung | Ô | Bảng | Hình | Nhận xét |
 | ---: | --- | --- | ---: | ---: | ---: | ---: |
-| 1 | [01_load_data.ipynb](notebooks/01_load_data.ipynb) | Đọc dữ liệu Bosch, xác định đơn vị phân tích | 13 | 2 | 1 | 3 |
-| 2 | [01_week1_bosch.ipynb](notebooks/01_week1_bosch.ipynb) | Phân tầng, lấy mẫu và khám phá dữ liệu | 19 | 3 | 7 | 10 |
-| 3 | [02_preprocessing.ipynb](notebooks/02_preprocessing.ipynb) | Lọc cột, điền trung vị, kiểm tra bộ biến đổi | 11 | 3 | 1 | 4 |
-| 4 | [03_feature_engineering.ipynb](notebooks/03_feature_engineering.ipynb) | Từ mặt nạ quan sát đến mẫu tuyến | 13 | 3 | 1 | 4 |
-| 5 | [04_baseline.ipynb](notebooks/04_baseline.ipynb) | Xếp hạng ngẫu nhiên và kỳ vọng kiểm tra | 11 | 1 | 1 | 2 |
-| 6 | [05_isolation_forest.ipynb](notebooks/05_isolation_forest.ipynb) | Isolation Forest | 15 | 3 | 1 | 4 |
-| 7 | [06_lof.ipynb](notebooks/06_lof.ipynb) | Local Outlier Factor | 17 | 4 | 1 | 5 |
-| 8 | [08_random_forest.ipynb](notebooks/08_random_forest.ipynb) | Random Forest có trọng số | 15 | 3 | 1 | 4 |
-| 9 | [09_label_budget.ipynb](notebooks/09_label_budget.ipynb) | Giá trị tăng thêm của nhãn lỗi | 13 | 2 | 1 | 3 |
-| 10 | [07_evaluation.ipynb](notebooks/07_evaluation.ipynb) | Đánh giá bốn phương án theo ngân sách | 13 | 3 | 2 | 5 |
-| 11 | [10_cases.ipynb](notebooks/10_cases.ipynb) | Đọc 20 hồ sơ TP/FP/FN/TN | 17 | 4 | 1 | 5 |
-| 12 | [11_rules.ipynb](notebooks/11_rules.ipynb) | Apriori và liên hệ tập trạm – lỗi | 11 | 2 | 1 | 3 |
-| **Tổng** | **12 notebook** |  | **168** | **33** | **19** | **52** |
+| 1 | [01_load_data.ipynb](notebooks/01_load_data.ipynb) | Đọc dữ liệu Bosch, xác định đơn vị phân tích | 18 | 2 | 1 | 3 |
+| 2 | [01_week1_bosch.ipynb](notebooks/01_week1_bosch.ipynb) | Phân tầng, lấy mẫu và khám phá dữ liệu | 39 | 3 | 7 | 10 |
+| 3 | [02_preprocessing.ipynb](notebooks/02_preprocessing.ipynb) | Lọc cột, điền trung vị, kiểm tra bộ biến đổi | 21 | 3 | 1 | 4 |
+| 4 | [03_feature_engineering.ipynb](notebooks/03_feature_engineering.ipynb) | Từ mặt nạ quan sát đến mẫu tuyến | 21 | 3 | 1 | 4 |
+| 5 | [04_baseline.ipynb](notebooks/04_baseline.ipynb) | Xếp hạng ngẫu nhiên và kỳ vọng kiểm tra | 15 | 1 | 1 | 2 |
+| 6 | [05_isolation_forest.ipynb](notebooks/05_isolation_forest.ipynb) | Isolation Forest | 22 | 3 | 1 | 4 |
+| 7 | [06_lof.ipynb](notebooks/06_lof.ipynb) | Local Outlier Factor | 25 | 4 | 1 | 5 |
+| 8 | [08_random_forest.ipynb](notebooks/08_random_forest.ipynb) | Random Forest có trọng số | 22 | 3 | 1 | 4 |
+| 9 | [09_label_budget.ipynb](notebooks/09_label_budget.ipynb) | Giá trị tăng thêm của nhãn lỗi | 19 | 2 | 1 | 3 |
+| 10 | [07_evaluation.ipynb](notebooks/07_evaluation.ipynb) | Đánh giá bốn phương án theo ngân sách | 27 | 4 | 2 | 6 |
+| 11 | [10_cases.ipynb](notebooks/10_cases.ipynb) | Đọc 20 hồ sơ TP/FP/FN/TN | 24 | 4 | 1 | 5 |
+| 12 | [11_rules.ipynb](notebooks/11_rules.ipynb) | Apriori và liên hệ tập trạm – lỗi | 18 | 2 | 1 | 3 |
+| **Tổng** | **12 notebook** |  | **271** | **34** | **19** | **53** |
 
-Notebook `07_evaluation` được chạy sau `08_random_forest` vì cần đủ bốn phương án trước khi so sánh. Mỗi notebook có một nhóm năm câu hỏi kèm đáp án trong [VAN_DAP.md](reports/final/VAN_DAP.md); tổng cộng **60 câu vấn đáp**.
-
-Chạy lại toàn bộ notebook:
+Khi chạy trọn bộ, notebook 07 đi sau 08 và 09 để tổng hợp cả kết quả phân lớp. Tất cả đọc kết quả đã khóa. Từ thư mục dự án, chạy lần lượt các lệnh sau.
 
 ```powershell
 conda activate dm12
 python -m src.notebook_review
 ```
 
-Lệnh này khởi động nhân mới cho từng notebook, kiểm tra nhận xét ngay sau mỗi bảng/hình, lưu đầu ra vào `notebooks/` và ghi dấu vân tay tại `results/study/notebooks_manifest.json`. Trong JupyterLab, có thể mở notebook, chọn nhân `dm12` rồi **Restart Kernel and Run All Cells**. Các notebook tự tìm gốc dự án từ thư mục hiện tại; nên chạy từ gốc repository.
+Lệnh này kiểm tra dữ liệu trước và sau khi chạy, khởi động nhân mới cho từng notebook, kiểm tra hình, bảng và lời bình rồi lưu đầu ra vào `notebooks/`. Xem [biên bản nghiệm thu](NOTEBOOK_ACCEPTANCE.md) và [dấu vân tay đầu ra](results/study/notebooks_manifest.json).
+
+Trong JupyterLab, chọn nhân `dm12` và **Restart Kernel and Run All Cells** (khởi động lại nhân và chạy mọi ô). Lời bình trong đầu ra sẽ cập nhật theo biến vừa tính. Khi xuất bản, chạy lại lệnh nghiệm thu để đồng bộ phần **Tính đối chiếu** trong từng ô Markdown với đầu ra, cập nhật biên bản và dấu vân tay.
 
 ## 10. Cấu trúc repository
 
@@ -512,7 +514,7 @@ Với lần chạy đã có `results/study/final/`, lệnh mặc định và `--
 | Sensitivity (3 seed) | 109,1 giây |
 | Final (Test + 20 hồ sơ) | 46,1 giây |
 | Figures | 6,8 giây |
-| 12 notebook | 63,3 giây |
+| 12 notebook | Xem thời gian thực thi tại [biên bản](NOTEBOOK_ACCEPTANCE.md) |
 
 Lần chạy mới từ CSV có thể mất khoảng **12–20 phút**, tùy tốc độ đĩa, RAM và việc dữ liệu đã có sẵn hay chưa. Chế độ dùng lại vẫn đọc tệp để xác minh SHA-256, nên không “bỏ qua” kiểm tra. Đỉnh RSS quan sát ở bước Test là khoảng 1.211 MiB.
 
@@ -521,7 +523,7 @@ Lần chạy mới từ CSV có thể mất khoảng **12–20 phút**, tùy t�
 ### 12.1. Bằng chứng đã nghiệm thu
 
 - **16/16 bài kiểm thử pytest** đạt, gồm chia tập, nhãn không hợp lệ, ghi Parquet theo khối, `Id` trùng, tải dữ liệu, tiền xử lý chỉ học trên Train, ngân sách và seed, fit/score của mô hình, đếm Apriori và cơ chế dùng lại kết quả.
-- **12/12 notebook** chạy bằng nhân mới: 168 ô, 33 bảng, 19 hình, 52 nhận xét, 0 lỗi; thời gian 63,3 giây.
+- **12/12 notebook** đã chạy bằng nhân mới với 271 ô, gồm 194 ô Markdown, 34 bảng, 19 hình, 53 nhận xét động và 0 lỗi.
 - **Smoke test** trên 10.500 dòng nhân tạo đạt trong 21,8 giây.
 - **`run_all.py --final`** ở chế độ dùng lại đạt trong 82,6 giây, mọi công đoạn được xác minh và dùng lại.
 - **54 tệp đầu ra của bảy công đoạn**, 12 đầu ra notebook, cùng 4 đầu vào và 3 tệp của gói báo cáo đã được đối chiếu; 0 liên kết cục bộ hỏng.
