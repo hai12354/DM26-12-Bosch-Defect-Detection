@@ -1,8 +1,15 @@
 """Kiểm thử quy trình tuần 1 bằng dữ liệu mẫu nhỏ trên máy chính."""
 
 import json
+import sys
 from io import BytesIO
+from pathlib import Path
 from zipfile import ZipFile
+
+if __package__ in (None, ""):
+    _root = str(Path(__file__).resolve().parents[1])
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
 
 import numpy as np
 import pandas as pd
@@ -83,6 +90,13 @@ def test_duplicate_ids(tmp_path):
     assert not output.exists()
 
 
+def test_week1_edge_cases(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        build_week1(tmp_path / "missing.csv", tmp_path / "out")
+    with pytest.raises(ValueError, match="0 và 1"):
+        stratified_assignment(np.array([0, 2]), seed=42)
+
+
 def test_download_uses_local_archive(tmp_path):
     payload = "Id,L0_S0_F0,Response\n1,3,0\n"
     archive_path = tmp_path / f"{CSV_NAME}.zip"
@@ -103,3 +117,7 @@ def test_download_uses_competition_bundle(tmp_path):
     with ZipFile(tmp_path / "bosch-production-line-performance.zip", "w") as outer:
         outer.writestr(f"{CSV_NAME}.zip", nested.getvalue())
     assert download(tmp_path).read_text() == "Id,Response\n10,1\n"
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

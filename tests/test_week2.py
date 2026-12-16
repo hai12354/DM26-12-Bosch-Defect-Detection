@@ -1,4 +1,12 @@
 ﻿"""Kiểm tra dữ liệu thiếu, rò rỉ nhãn, xếp hạng và chấm sản phẩm mới."""
+import sys
+from pathlib import Path
+
+if __package__ in (None, ""):
+    _root = str(Path(__file__).resolve().parents[1])
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -6,7 +14,7 @@ import pytest
 
 from src import isolation_forest, lof
 from src.baseline import random_ranking
-from src.evaluation import metrics, normal_sample, score
+from src.evaluation import metrics, metrics_at_budgets, normal_sample, score
 from src.preprocessing import Preprocessor
 
 
@@ -62,3 +70,33 @@ def test_normal_fit_and_scores(factory):
         scores, seconds = score(model, unseen)
         assert seconds >= 0 and scores.shape == (101,) and np.isfinite(scores).all()
         np.testing.assert_allclose(scores, -model.score_samples(unseen))
+    empty_scores, empty_seconds = score(model, unseen[:0])
+    assert empty_scores.shape == (0,) and empty_seconds == 0.0
+
+
+def test_median_normal_only_and_multi_budgets():
+    frame = pd.DataFrame({
+        "Id": np.arange(20),
+        "Response": [0] * 15 + [1] * 5,
+        "L0_S0_F0": list(range(15)) + [1000.0] * 5,
+    })
+    proc = Preprocessor(strategy="median", normal_only=True).fit([frame])
+    assert proc.rows == 15
+    test_row = pd.DataFrame({"Id": [99], "Response": [0], "L0_S0_F0": [np.nan]})
+    transformed = proc.transform(test_row)
+    assert transformed[0, 0] == pytest.approx(7.0)
+
+    with pytest.raises(KeyError):
+        proc.route.extract(pd.DataFrame({"Id": [1]}))
+
+    y = np.zeros(400, dtype=int)
+    y[:4] = 1
+    scores = np.linspace(1.0, 0.0, 400)
+    rows = metrics_at_budgets(y, scores, budgets=(0.5, 1.0, 2.0))
+    assert [r["k"] for r in rows] == [2, 4, 8]
+    assert [r["hits"] for r in rows] == [2, 4, 4]
+    assert all(0.0 <= r["PR_AUC"] <= 1.0 and 0.0 <= r["ROC_AUC"] <= 1.0 for r in rows)
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

@@ -26,14 +26,26 @@ def download(output_dir: Path) -> Path:
         bundle = output_dir / f"{COMPETITION}.zip"
         if not archive_path.is_file() and bundle.is_file():
             archive_path = folder / archive_name
-            with ZipFile(bundle) as outer, outer.open(archive_name) as source, archive_path.open("wb") as sink:
-                shutil.copyfileobj(source, sink, length=1024 * 1024)
+            with ZipFile(bundle) as outer:
+                inner_info = outer.getinfo(archive_name)
+                if shutil.disk_usage(output_dir).free < inner_info.file_size:
+                    raise OSError(f"Không đủ dung lượng trống để giải nén {archive_name}.")
+                with outer.open(inner_info) as source, archive_path.open("wb") as sink:
+                    shutil.copyfileobj(source, sink, length=1024 * 1024)
         if not archive_path.is_file():
-            subprocess.run(
-                [sys.executable, "-m", "kaggle", "competitions", "download", "-c", COMPETITION,
-                 "-f", archive_name, "-p", str(folder)],
-                check=True,
-            )
+            try:
+                subprocess.run(
+                    [sys.executable, "-m", "kaggle", "competitions", "download", "-c", COMPETITION,
+                     "-f", archive_name, "-p", str(folder)],
+                    check=True,
+                )
+            except FileNotFoundError as exc:
+                raise RuntimeError("Không tìm thấy gói kaggle trong môi trường Python hiện tại.") from exc
+            except subprocess.CalledProcessError as exc:
+                raise RuntimeError(
+                    f"Tải dữ liệu từ Kaggle thất bại (mã lỗi {exc.returncode}). "
+                    "Kiểm tra cấu hình ~/.kaggle/kaggle.json và điều khoản cuộc thi."
+                ) from exc
             archive_path = folder / archive_name
         with ZipFile(archive_path) as archive:
             members = [
@@ -46,7 +58,7 @@ def download(output_dir: Path) -> Path:
                 raise OSError(f"Không đủ dung lượng trống để giải nén {CSV_NAME}.")
             temporary_csv = folder / CSV_NAME
             with archive.open(members[0]) as source, temporary_csv.open("wb") as sink:
-                shutil.copyfileobj(source, sink)
+                shutil.copyfileobj(source, sink, length=1024 * 1024)
         temporary_csv.rename(target)
     return target
 

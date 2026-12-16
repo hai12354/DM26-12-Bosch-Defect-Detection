@@ -20,6 +20,9 @@ RATIOS = np.array([60, 20, 20])
 
 
 def read_schema(path: Path) -> dict[str, str]:
+    """Đọc tiêu đề CSV và xác định kiểu dữ liệu tiết kiệm bộ nhớ (float32)."""
+    if not path.is_file():
+        raise FileNotFoundError(f"Không tìm thấy tệp dữ liệu nguồn: {path}")
     with path.open(encoding="utf-8-sig", newline="") as source:
         columns = next(csv.reader(source), [])
     if len(set(columns)) != len(columns) or not {"Id", "Response"} <= set(columns):
@@ -45,6 +48,8 @@ def labels_from(chunk: pd.DataFrame) -> np.ndarray:
 
 def stratified_assignment(labels: np.ndarray, seed: int) -> np.ndarray:
     """Gán từng dòng vào tập gốc rồi mới lấy mẫu tập huấn luyện."""
+    if not np.isin(labels, [0, 1]).all():
+        raise ValueError("Nhãn phân tầng chỉ được chứa 0 và 1.")
     rng = np.random.default_rng(seed)
     assignment = np.empty(len(labels), dtype=np.uint8)
     for label in (0, 1):
@@ -120,10 +125,16 @@ def build_week1(
     dtypes = read_schema(source)
     columns = list(dtypes)
     structure = production_structure(columns)
+    col_to_idx = {col: idx for idx, col in enumerate(columns)}
     station_columns = {
         key: group["column"].tolist()
         for key, group in structure.groupby(["line", "station"], sort=True)
     }
+    station_indices = {
+        key: np.array([col_to_idx[c] for c in cols], dtype=np.intp)
+        for key, cols in station_columns.items()
+    }
+    sensor_columns = structure["column"].tolist()
     # Lượt đầu chỉ giữ mã sản phẩm và nhãn để phân tầng trên toàn bộ dữ liệu.
     id_blocks, label_blocks = [], []
     for chunk in read_chunks(source, chunk_size, {key: dtypes[key] for key in ("Id", "Response")}):
@@ -175,14 +186,17 @@ def build_week1(
                     and np.array_equal(chunk_labels, labels[offset:end])
                 ):
                     raise ValueError("Id hoặc Response thay đổi giữa hai lượt đọc.")
-                nulls = chunk.isna()
+                nulls_arr = chunk[columns].isna().to_numpy()
                 # Dấu vân tay 64 bit để sàng lọc hồ sơ đo lặp giữa các mã sản phẩm.
-                signatures[offset:end] = pd.util.hash_pandas_object(
-                    chunk[structure["column"]], index=False
-                ).to_numpy()
-                missing += nulls.sum().reindex(columns).to_numpy(dtype=np.int64)
-                for key, features in station_columns.items():
-                    coverage[key] += int((~nulls[features].all(axis=1)).sum())
+                if sensor_columns:
+                    signatures[offset:end] = pd.util.hash_pandas_object(
+                        chunk[sensor_columns], index=False
+                    ).to_numpy()
+                else:
+                    signatures[offset:end] = 0
+                missing += nulls_arr.sum(axis=0, dtype=np.int64)
+                for key, indices in station_indices.items():
+                    coverage[key] += int((~nulls_arr[:, indices].all(axis=1)).sum())
                 for name, mask in assignment_masks(assignment[offset:end]).items():
                     counts[name] += np.bincount(chunk_labels[mask], minlength=2)
                     if name in writers and mask.any():
@@ -227,6 +241,10 @@ def build_week1(
             },
             "labels": np.bincount(labels, minlength=2).tolist(),
             "splits": {name: total.tolist() for name, total in counts.items()},
+            "split_defect_rates": {
+                name: float(total[1] / total.sum()) if total.sum() else 0.0
+                for name, total in counts.items()
+            },
             "audit": audit,
         }
         (staging / "summary.json").write_text(

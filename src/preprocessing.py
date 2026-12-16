@@ -1,65 +1,3 @@
-<<<<<<< HEAD
-from pathlib import Path
-import numpy as np
-import pandas as pd
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler
-
-
-class DataPreprocessor:
-    """Class xử lý làm sạch dữ liệu, lọc missing rate > 95% và chuẩn hóa."""
-
-    def __init__(self, missing_threshold: float = 0.95):
-        self.missing_threshold = missing_threshold
-        self.selected_columns = []
-        self.imputer = SimpleImputer(strategy="median")
-        self.scaler = StandardScaler()
-
-    def fit_transform(self, df: pd.DataFrame, is_train: bool = True) -> pd.DataFrame:
-        """Lọc cột missing > 95%, điền giá trị thiếu và chuẩn hóa dữ liệu."""
-        feature_cols = [c for c in df.columns if c not in ["Id", "Response"]]
-
-        if is_train:
-            # 1. Tính tỷ lệ missing trên tập Train
-            missing_rates = df[feature_cols].isnull().mean()
-            self.selected_columns = missing_rates[
-                missing_rates <= self.missing_threshold
-            ].index.tolist()
-            print(
-                f"📊 Số lượng cột ban đầu: {len(feature_cols)} "
-                f"-> Sau khi lọc (missing <= {self.missing_threshold * 100}%): "
-                f"{len(self.selected_columns)}"
-            )
-
-        # Giữ lại các cột đạt tiêu chuẩn
-        X = df[self.selected_columns].values
-
-        # 2. Imputation (Điền dữ liệu thiếu bằng Median) & Scaling
-        if is_train:
-            X_imputed = self.imputer.fit_transform(X)
-            X_scaled = self.scaler.fit_transform(X_imputed)
-        else:
-            X_imputed = self.imputer.transform(X)
-            X_scaled = self.scaler.transform(X_imputed)
-
-        # 3. Tạo DataFrame kết quả
-        df_processed = pd.DataFrame(
-            X_scaled,
-            columns=self.selected_columns,
-            index=df.index,
-        )
-
-        if "Id" in df.columns:
-            df_processed.insert(0, "Id", df["Id"].values)
-        if "Response" in df.columns:
-            df_processed["Response"] = df["Response"].values
-
-        return df_processed
-
-
-if __name__ == "__main__":
-    print("✅ Module src/preprocessing.py đã sẵn sàng!")
-=======
 ﻿"""Học phép điền thiếu, ngưỡng giữ cột và tần suất lộ trình riêng trên Train."""
 from collections import Counter
 from pathlib import Path
@@ -67,6 +5,12 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 import json
 import os
+import sys
+
+if __package__ in (None, ""):
+    _root = str(Path(__file__).resolve().parents[1])
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
 
 import joblib
 import numpy as np
@@ -85,38 +29,87 @@ SEED = 42
 
 
 def batches(split, batch_size=2048):
-    with pq.ParquetFile(DATA / f"{split}.parquet") as source:
+    """Đọc dữ liệu Parquet theo từng lô để giới hạn dung lượng RAM."""
+    path = DATA / f"{split}.parquet"
+    if not path.is_file():
+        raise FileNotFoundError(f"Không tìm thấy tệp Parquet cho tập '{split}': {path}")
+    with pq.ParquetFile(path) as source:
         for batch in source.iter_batches(batch_size=batch_size, use_threads=False):
             yield batch.to_pandas(use_threads=False)
 
 
 class Preprocessor:
+    """Bộ tiền xử lý học trên Train: lọc cột thiếu > 95%, điền thiếu và tạo đặc trưng lộ trình."""
+
+    def __init__(self, strategy: str = "mean", normal_only: bool = False):
+        if strategy not in ("mean", "median"):
+            raise ValueError("Chiến lược điền thiếu phải là 'mean' hoặc 'median'.")
+        self.strategy = strategy
+        self.normal_only = normal_only
+
     def fit(self, chunks):
+        """Học danh sách cột giữ lại, giá trị điền thiếu và tần suất lộ trình từ Train."""
         self.patterns = Counter()
         self.rows = 0
+        counts = None
+        totals = None
+        median_buffers = None
+
         for frame in chunks:
-            if not self.rows:
-                self.route = RouteFeatures(frame.columns.drop(["Id", "Response"]))
+            if self.normal_only and "Response" in frame.columns:
+                frame = frame.loc[frame["Response"] == 0]
+            if frame.empty:
+                continue
+            if not hasattr(self, "route") or self.rows == 0:
+                sensor_cols = [c for c in frame.columns if c not in ("Id", "Response")]
+                self.route = RouteFeatures(sensor_cols)
                 counts = np.zeros(len(self.route.sensors), dtype=np.int64)
-                totals = np.zeros_like(counts, dtype=np.float64)
+                if self.strategy == "mean":
+                    totals = np.zeros_like(counts, dtype=np.float64)
+                else:
+                    median_buffers = [[] for _ in self.route.sensors]
+
             values = frame[self.route.sensors].to_numpy(dtype="float32")
-            counts += np.isfinite(values).sum(axis=0)
-            totals += np.nansum(values, axis=0, dtype=np.float64)
+            finite_mask = np.isfinite(values)
+            counts += finite_mask.sum(axis=0)
+            if self.strategy == "mean":
+                totals += np.nansum(values, axis=0, dtype=np.float64)
+            else:
+                for idx in range(len(self.route.sensors)):
+                    col_vals = values[finite_mask[:, idx], idx]
+                    if len(col_vals):
+                        median_buffers[idx].append(col_vals)
+
             _, patterns = self.route.extract(frame)
             self.patterns.update(patterns)
             self.rows += len(frame)
+
         if not self.rows:
-            raise ValueError("Train rỗng.")
+            raise ValueError("Train rỗng hoặc không có dòng hợp lệ để học tiền xử lý.")
+
+        # Giữ cột có ít nhất 5% giá trị quan sát (loại cột thiếu > 95%).
         keep = counts * 20 >= self.rows
         self.columns = [name for name, ok in zip(self.route.sensors, keep) if ok]
-        self.means = (totals[keep] / counts[keep]).astype("float32")
+        if self.strategy == "mean":
+            self.means = (totals[keep] / counts[keep]).astype("float32")
+        else:
+            medians = [
+                float(np.median(np.concatenate(median_buffers[idx]))) if median_buffers[idx] else 0.0
+                for idx, ok in enumerate(keep) if ok
+            ]
+            self.means = np.array(medians, dtype="float32")
         return self
 
     def transform(self, frame):
+        """Biến đổi một lô dữ liệu bằng các tham số đã học trên Train."""
+        if not hasattr(self, "columns"):
+            raise RuntimeError("Cần gọi fit() trước khi gọi transform().")
         derived, patterns = self.route.extract(frame)
         derived["route_frequency"] = np.fromiter(
             (self.patterns[key] / self.rows for key in patterns), dtype="float32", count=len(frame)
         )
+        if not self.columns:
+            return derived.to_numpy(dtype="float32")
         raw = frame[self.columns].to_numpy(dtype="float32")
         raw = np.where(np.isnan(raw), self.means, raw)
         return np.column_stack([raw, derived.to_numpy(dtype="float32")])
@@ -162,9 +155,15 @@ def prepare(split):
 
 
 def inputs(split):
-    matrix = np.load(CACHE / f"{split}.npy", mmap_mode="r")
-    labels = pq.read_table(DATA / f"{split}.parquet", columns=["Response"], use_threads=False).column(0).to_numpy()
+    """Nạp ma trận float32 (memmap) và nhãn Response tương ứng."""
+    matrix_path = CACHE / f"{split}.npy"
+    parquet_path = DATA / f"{split}.parquet"
+    if not matrix_path.is_file():
+        raise FileNotFoundError(f"Chưa tạo ma trận tiền xử lý cho '{split}': {matrix_path}")
+    if not parquet_path.is_file():
+        raise FileNotFoundError(f"Không tìm thấy tệp Parquet cho '{split}': {parquet_path}")
+    matrix = np.load(matrix_path, mmap_mode="r")
+    labels = pq.read_table(parquet_path, columns=["Response"], use_threads=False).column(0).to_numpy()
     if len(matrix) != len(labels):
         raise ValueError("Sai số dòng ma trận.")
     return matrix, labels
->>>>>>> a6a80a4b222512bde8874b600e2f17435694e954
