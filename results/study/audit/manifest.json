@@ -1,0 +1,15 @@
+{
+  "inputs": {
+    "csv": "3391821b6f3e291a2a91656a4531fe39a8fd500d301a58d18541815360372bca",
+    "summary": "88dc7ff299b7f1d6c73315914a1fc94913d7ddf36f5a3d1265d4f7eaeaa3403b",
+    "audit_code": "2ecb5038212ead7314df04f29feae0ff68d8e27d5d16a859f2165a225db4181d",
+    "train": "167b8d3a480b1dd2b6055c5b98dee5a723eedfe7e5c7d4f4822ce1a37b863db0",
+    "validation": "8666753d45aff3d9c1ff4c850d8d92a218dd09a91a0633d2fc06a1106fa4f460",
+    "test": "6832ba5a740cf602665c6cfd74a8283e12d125dabf25eb6c622072139812517d"
+  },
+  "files": {
+    "audit.json": "92dfeb9990dac78c308f9cec4b609fecbe3094cb5187b60cc3b9954631dc32c0"
+  },
+  "seconds": 41.774129999999786,
+  "peak_rss_mib": 508.4921875
+}

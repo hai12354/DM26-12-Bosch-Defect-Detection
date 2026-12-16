@@ -1,6 +1,7 @@
 """Kiểm thử quy trình tuần 1 bằng dữ liệu mẫu nhỏ trên máy chính."""
 
 import json
+from io import BytesIO
 from zipfile import ZipFile
 
 import numpy as np
@@ -93,3 +94,12 @@ def test_download_uses_local_archive(tmp_path):
     assert csv_path == tmp_path / CSV_NAME
     assert csv_path.read_text(encoding="utf-8") == payload
     assert archive_path.is_file()
+
+
+def test_download_uses_competition_bundle(tmp_path):
+    nested = BytesIO()
+    with ZipFile(nested, "w") as archive:
+        archive.writestr(CSV_NAME, "Id,Response\n10,1\n")
+    with ZipFile(tmp_path / "bosch-production-line-performance.zip", "w") as outer:
+        outer.writestr(f"{CSV_NAME}.zip", nested.getvalue())
+    assert download(tmp_path).read_text() == "Id,Response\n10,1\n"

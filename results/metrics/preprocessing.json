@@ -1,0 +1,7 @@
+{
+  "train_rows": 74739,
+  "retained": 476,
+  "dropped": 492,
+  "route_patterns": 2482,
+  "fit_seconds": 4.908720899999935
+}

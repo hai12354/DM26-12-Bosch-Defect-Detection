@@ -4,6 +4,7 @@ import argparse
 import csv
 import json
 import re
+from time import perf_counter
 from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -115,6 +116,7 @@ def build_week1(
     if output.exists():
         raise FileExistsError(f"Thư mục kết quả đã tồn tại: {output}")
 
+    started = perf_counter()
     dtypes = read_schema(source)
     columns = list(dtypes)
     structure = production_structure(columns)
@@ -136,6 +138,8 @@ def build_week1(
         raise ValueError("Id phải duy nhất để tránh rò rỉ dữ liệu giữa các tập.")
 
     assignment = stratified_assignment(labels, seed)
+    scan_seconds = perf_counter() - started
+    signatures = np.empty(len(ids), dtype=np.uint64)
     missing = np.zeros(len(columns), dtype=np.int64)
     coverage = dict.fromkeys(station_columns, 0)
     counts = {name: np.zeros(2, dtype=np.int64) for name in SPLITS}
@@ -172,6 +176,10 @@ def build_week1(
                 ):
                     raise ValueError("Id hoặc Response thay đổi giữa hai lượt đọc.")
                 nulls = chunk.isna()
+                # Dấu vân tay 64 bit để sàng lọc hồ sơ đo lặp giữa các mã sản phẩm.
+                signatures[offset:end] = pd.util.hash_pandas_object(
+                    chunk[structure["column"]], index=False
+                ).to_numpy()
                 missing += nulls.sum().reindex(columns).to_numpy(dtype=np.int64)
                 for key, features in station_columns.items():
                     coverage[key] += int((~nulls[features].all(axis=1)).sum())
@@ -183,6 +191,8 @@ def build_week1(
                         )
                         writers[name].write_table(table)
                 offset = end
+                if blocks == 1 or blocks % 10 == 0:
+                    print(f"{offset:,}/{len(ids):,} dòng", flush=True)
         if offset != len(ids):
             raise ValueError("Số dòng thay đổi giữa hai lượt đọc.")
         audit = verify_exports(staging, ids, labels, assignment)
@@ -202,6 +212,11 @@ def build_week1(
         )
         summary = {
             "rows": offset,
+            "csv_bytes": source.stat().st_size,
+            "id_range": [int(ids.min()), int(ids.max())],
+            "repeated_sensor_hashes": int(len(ids) - len(np.unique(signatures))),
+            "first_scan_seconds": scan_seconds,
+            "elapsed_seconds": perf_counter() - started,
             "columns": len(columns),
             "seed": seed,
             "chunk_size": chunk_size,

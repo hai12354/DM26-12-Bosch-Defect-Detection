@@ -1,0 +1,14 @@
+[
+  {
+    "split":"train",
+    "rows":74739,
+    "features":532,
+    "seconds":5.4624616
+  },
+  {
+    "split":"validation",
+    "rows":236750,
+    "features":532,
+    "seconds":14.8937464
+  }
+]

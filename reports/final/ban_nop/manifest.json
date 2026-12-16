@@ -1,0 +1,15 @@
+{
+  "inputs": {
+    "results": "cc6fcc7406d192c65d7441fe825a25f5bfd01b60ab88bee1ee42e3cef5432b97",
+    "sensitivity": "6f2ab438e70399b7f554426b2486c4346872352bd31bacdfdee301996aaeb7e8",
+    "layout": "04772ed6cbed0bf315af57773f0de670203f23656a578a659e62aa22267c8ef5",
+    "text": "ba7a98fe0b088c532f7f85dddcdb1869dcd911570204988af3e467114dfcf52d"
+  },
+  "files": {
+    "Bao_cao.docx": "bca08ba5aff929029cd12b94ba2564653d148a53051aba234f9b6324f0dd377b",
+    "Bao_cao.pdf": "cd88b830bbd9f65acd7529c39b67cac7268aecc62ca33e182475f38a14ec3702",
+    "Thuyet_trinh.pptx": "f623fce36ea89da5fb5e961aa75fc29cc68b1ffab84e4fd82f9d7e1458bdafb1"
+  },
+  "seconds": 1.6342752999989898,
+  "peak_rss_mib": 234.3515625
+}

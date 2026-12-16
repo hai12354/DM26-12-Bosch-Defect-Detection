@@ -1,0 +1,38 @@
+{
+  "inputs": {
+    "01_load_data.ipynb": "7efcf1df14b0a820fe455a0e3e3c36a55aaf89e0717f38c7eb68f8a1119da8aa",
+    "01_week1_bosch.ipynb": "b03b57007cee1af275358ac7e557858d8ca908f38847fc517bee6123d421c2f7",
+    "02_preprocessing.ipynb": "4a4113eff879f81dd2e69282c50c9be10b70eeafb6c059fe4880e0f4bcc10214",
+    "03_feature_engineering.ipynb": "720eb3b9bfebccd5d732b871bcb982005c6c4d216fe100bc16fbff55ac2c4520",
+    "04_baseline.ipynb": "84e327f7e872bd22210b904ac04e1e02bdd07dd8c23252d3fcc59f7f4cec2036",
+    "05_isolation_forest.ipynb": "b5c605cbf6d9e8755e73ae7d6da04a71305b367443e607521f95231a55fbc0e4",
+    "06_lof.ipynb": "f509ff08a0e37e636ce2545f088fc534e2f6b3db12f2bf60b1c476ae253bdd2b",
+    "08_random_forest.ipynb": "978013830cb7556ad702cef6d4977e1cff7f4199324628a09d680f7fa2ecae1b",
+    "09_label_budget.ipynb": "cb87fde90daa9584e71ad3d38be011fda2f39827bd3e0f3b58f86749db81dc62",
+    "07_evaluation.ipynb": "947b2090a3db1d8e0deac93cf371776b34cc17cd8b9fb1bde5d7afe228ee3964",
+    "10_cases.ipynb": "cdab1327a54b8ac567ad778e47fdff46c0822b847c45b946e5b0f708a5d51486",
+    "11_rules.ipynb": "33445fc4be3055dca1439ea5908bf839de7bc6ebc0171d84b4d79e9d92c4302c",
+    "audit": "b3e6a3102d92d2afd26cbdc3028f1635bf46e001596bc91ea348024c71fa87fc",
+    "prepare": "7133f337d25ae890b561d73d79c6918643390f5ecbfce4b2172e4244eb3aec29",
+    "mining": "df29b85f60ce32235d526e19b55ea5312950882e293d8987beaec6708add23bc",
+    "models": "6edd52c0ccb7d3dbb8aa521be6329d32e74667b114c215d9cb27059b23aea7b6",
+    "sensitivity": "6f2ab438e70399b7f554426b2486c4346872352bd31bacdfdee301996aaeb7e8",
+    "final": "8f50176b6989d3885d24958f11044b62d08465856aefdead54f0b6f885792fd8",
+    "notebook_display.py": "bfdc96a13da5bde3f3a65de762b4054b2cdf820b5eab01f16ed4b5ddf1b12274"
+  },
+  "files": {
+    "01_load_data.ipynb": "7efcf1df14b0a820fe455a0e3e3c36a55aaf89e0717f38c7eb68f8a1119da8aa",
+    "01_week1_bosch.ipynb": "b03b57007cee1af275358ac7e557858d8ca908f38847fc517bee6123d421c2f7",
+    "02_preprocessing.ipynb": "4a4113eff879f81dd2e69282c50c9be10b70eeafb6c059fe4880e0f4bcc10214",
+    "03_feature_engineering.ipynb": "720eb3b9bfebccd5d732b871bcb982005c6c4d216fe100bc16fbff55ac2c4520",
+    "04_baseline.ipynb": "84e327f7e872bd22210b904ac04e1e02bdd07dd8c23252d3fcc59f7f4cec2036",
+    "05_isolation_forest.ipynb": "b5c605cbf6d9e8755e73ae7d6da04a71305b367443e607521f95231a55fbc0e4",
+    "06_lof.ipynb": "f509ff08a0e37e636ce2545f088fc534e2f6b3db12f2bf60b1c476ae253bdd2b",
+    "08_random_forest.ipynb": "978013830cb7556ad702cef6d4977e1cff7f4199324628a09d680f7fa2ecae1b",
+    "09_label_budget.ipynb": "cb87fde90daa9584e71ad3d38be011fda2f39827bd3e0f3b58f86749db81dc62",
+    "07_evaluation.ipynb": "947b2090a3db1d8e0deac93cf371776b34cc17cd8b9fb1bde5d7afe228ee3964",
+    "10_cases.ipynb": "cdab1327a54b8ac567ad778e47fdff46c0822b847c45b946e5b0f708a5d51486",
+    "11_rules.ipynb": "33445fc4be3055dca1439ea5908bf839de7bc6ebc0171d84b4d79e9d92c4302c"
+  },
+  "seconds": 63.32459580000432
+}

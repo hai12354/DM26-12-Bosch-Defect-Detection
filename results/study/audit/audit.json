@@ -1,0 +1,18 @@
+{
+  "exports": {
+    "train": {
+      "rows": 74739,
+      "row_groups": 237
+    },
+    "validation": {
+      "rows": 236750,
+      "row_groups": 237
+    },
+    "test": {
+      "rows": 236749,
+      "row_groups": 237
+    }
+  },
+  "duplicate_ids": 0,
+  "overlapping_ids": 0
+}

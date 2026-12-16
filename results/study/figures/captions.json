@@ -1,0 +1,18 @@
+{
+  "missing": "Trung vị tỷ lệ thiếu là 95.44%. Có 492 cột vượt 95% trên Train lấy mẫu. Bộ lọc mô hình tính lại trên Train đạt.",
+  "missing_cells": "L2_S28 đứng đầu (0.9922). Ưu tiên giữ cờ hiện diện trước khi điền khuyết.",
+  "observed": "L3_S37 đứng đầu (7.077e+04). Số đếm giữa các trạm có thể chồng lên nhau.",
+  "features": "L1_S25 đứng đầu (284). Nhiều cột đo thể hiện mức chi tiết ghi nhận.",
+  "lines": "L1 có 513 cột đo trong 968 cột. Dữ liệu thể hiện cấu trúc ghi nhận chứ chưa cho biết sản lượng từng dây chuyền.",
+  "stations": "L3_S32 có 227/4880 sản phẩm lỗi (4.65%). Một sản phẩm góp vào nhiều trạm; kiểm chứng theo lô trước khi khoanh vùng nguyên nhân.",
+  "station_count": "Trung bình ở nhóm đạt là 12.16, nhóm lỗi là 11.76. Hai phân phối chồng lấn; số đếm riêng lẻ chưa đủ làm quy tắc loại hàng.",
+  "measurement_count": "Trung bình ở nhóm đạt là 182.98, nhóm lỗi là 181.95. Hai phân phối chồng lấn; số đếm riêng lẻ chưa đủ làm quy tắc loại hàng.",
+  "box": "Trung vị đạt và lỗi lần lượt là 190 và 190 phép đo. Các điểm ngoài râu 1,5 IQR được giữ vì tuyến hiếm vẫn có thể hợp lệ.",
+  "correlation": "L3_S30_F3494 và L3_S30_F3499 có r=1.000. Tính trên dòng cùng có số đo, ít nhất 30 cặp. Quan hệ tuyến tính có thể phụ thuộc tuyến.",
+  "budgets": "RF100 tăng từ 252 lên 353 lỗi khi tăng 0,5% lên 2%. Chi phí tăng cùng số lượt kiểm tra.",
+  "labels": "Từ 412 lên 4127 nhãn, recall thay đổi từ 17.30% đến 23.26%. Đây là một lần lấy mẫu lồng nhau, seed 42.",
+  "importance": "L3_S32_observed đứng đầu (0.073). Các cột tương quan có thể chia sẻ mức quan trọng; thứ hạng chưa xác định nguyên nhân vật lý.",
+  "pr": "RF100 có AP=0.0825 và diện tích hình thang=0.0821. Đường nền là tỷ lệ lỗi 0.581%.",
+  "score_IF": "Trung vị nhóm đạt 0.3551, nhóm lỗi 0.3585. Quyết định top-k dùng điểm gốc trước khi gộp đuôi cho biểu đồ.",
+  "score_LOF": "Trung vị nhóm đạt 1.036, nhóm lỗi 1.072. Quyết định top-k dùng điểm gốc trước khi gộp đuôi cho biểu đồ."
+}
