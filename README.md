@@ -1,20 +1,12 @@
-<!-- portfolio-header -->
-<div align="center">
-
-[![Portfolio](https://img.shields.io/badge/Portfolio-Tran%20Anh%20Hai-4338CA?style=flat-square&logo=github)](https://github.com/trananhhai2006)
-![Field](https://img.shields.io/badge/Field-Data%20Mining-0891B2?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Documented%20experiments-475569?style=flat-square)
-
-**Industrial defect prioritization under limited inspection budgets.**
-
-<sub>Random Forest · Isolation Forest · LOF</sub>
-
-</div>
-
----
-<!-- /portfolio-header -->
+[![Bosch Defect Detection · Random Forest · Isolation Forest · LOF](https://raw.githubusercontent.com/trananhhai2006/trananhhai2006/main/portfolio/DM26-12-Bosch-Defect-Detection.svg)](https://github.com/trananhhai2006)
 
 # DM26-12 · Phát hiện sản phẩm lỗi trên dây chuyền sản xuất Bosch
+
+| Tổng quan | Bosch Defect Detection |
+| --- | --- |
+| Kiến trúc | Quy trình M1–M7 xếp hạng sản phẩm theo rủi ro để ưu tiên kiểm tra khi nguồn lực có hạn. |
+| Kết quả thực nghiệm | Với ngân sách kiểm tra 1%, Random Forest dùng toàn bộ nhãn lỗi huấn luyện phát hiện **320/1.376** sản phẩm lỗi trên tập Test. |
+| Bắt đầu | Mục 11 hướng dẫn chạy thử với dữ liệu nhân tạo. Xem mục 7 và 12 trước khi tái lập đánh giá trên dữ liệu Bosch. |
 
 Đồ án môn **Khai phá dữ liệu** (Data Mining), đề tài **Phát hiện sản phẩm lỗi trên dây chuyền sản xuất – So sánh phát hiện bất thường không giám sát và phân lớp có giám sát**.
 
@@ -400,7 +392,7 @@ Bộ chính thức tại `notebooks/` gồm cả mã, bảng, hình và nhận x
 | Thứ tự | Notebook | Nội dung | Ô | Bảng | Hình | Nhận xét |
 | ---: | --- | --- | ---: | ---: | ---: | ---: |
 | 1 | [01_load_data.ipynb](notebooks/01_load_data.ipynb) | Đọc dữ liệu Bosch, xác định đơn vị phân tích | 18 | 2 | 1 | 3 |
-| 2 | [01_week1_bosch.ipynb](notebooks/01_week1_bosch.ipynb) | Phân tầng, lấy mẫu và khám phá dữ liệu | 39 | 3 | 7 | 10 |
+| 2 | `01_week1_bosch.ipynb` (chưa có trên `main`) | Phân tầng, lấy mẫu và khám phá dữ liệu | 39 | 3 | 7 | 10 |
 | 3 | [02_preprocessing.ipynb](notebooks/02_preprocessing.ipynb) | Lọc cột, điền trung vị, kiểm tra bộ biến đổi | 21 | 3 | 1 | 4 |
 | 4 | [03_feature_engineering.ipynb](notebooks/03_feature_engineering.ipynb) | Từ mặt nạ quan sát đến mẫu tuyến | 21 | 3 | 1 | 4 |
 | 5 | [04_baseline.ipynb](notebooks/04_baseline.ipynb) | Xếp hạng ngẫu nhiên và kỳ vọng kiểm tra | 15 | 1 | 1 | 2 |
