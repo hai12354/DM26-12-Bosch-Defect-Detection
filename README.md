@@ -1,3 +1,19 @@
+<!-- portfolio-header -->
+<div align="center">
+
+[![Portfolio](https://img.shields.io/badge/Portfolio-Tran%20Anh%20Hai-4338CA?style=flat-square&logo=github)](https://github.com/trananhhai2006)
+![Field](https://img.shields.io/badge/Field-Data%20Mining-0891B2?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Documented%20experiments-475569?style=flat-square)
+
+**Industrial defect prioritization under limited inspection budgets.**
+
+<sub>Random Forest · Isolation Forest · LOF</sub>
+
+</div>
+
+---
+<!-- /portfolio-header -->
+
 # DM26-12 · Phát hiện sản phẩm lỗi trên dây chuyền sản xuất Bosch
 
 Đồ án môn **Khai phá dữ liệu** (Data Mining), đề tài **Phát hiện sản phẩm lỗi trên dây chuyền sản xuất – So sánh phát hiện bất thường không giám sát và phân lớp có giám sát**.
