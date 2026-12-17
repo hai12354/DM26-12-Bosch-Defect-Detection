@@ -1,4 +1,31 @@
-[![Bosch Defect Detection · Random Forest · Isolation Forest · LOF](https://raw.githubusercontent.com/trananhhai2006/trananhhai2006/main/portfolio/DM26-12-Bosch-Defect-Detection.svg)](https://github.com/trananhhai2006)
+[![TAH · Bosch Defect Detection · Industrial ML](https://raw.githubusercontent.com/trananhhai2006/trananhhai2006/main/assets/banners/DM26-12-Bosch-Defect-Detection-v3.svg)](https://github.com/trananhhai2006)
+
+## Bosch Defect Detection · Evaluated
+
+Rank products for a limited inspection budget. **320 of 1,376 test defects found at 1%.**
+
+### Problem and objective
+
+Which ranking identifies the most defects when inspectors can check only a small fraction of the production line?
+
+| Project overview | Implementation |
+| --- | --- |
+| Dataset and inputs | Bosch Production Line Performance · 1,183,747 products, including 6,879 defects. |
+| Method and architecture | Build features → fit supervised and anomaly models → select on validation → rank the locked test split at equal budgets. |
+| Technology stack | Random Forest · Isolation Forest · LOF |
+| Repository structure | [notebooks](notebooks) · [src](src) · [results](results) · [tests](tests) |
+
+### Installation and usage
+
+Install `requirements.txt` with pip. Run `python run_all.py --smoke` on synthetic inputs. Follow §11–12 for the full study and test-release protocol.
+
+### Experimental results, limitations and next steps
+
+Random Forest recovered 320 of 1,376 test defects at 1% (23.26% recall). Most defects remain undetected at this budget. Explore drift across production periods.
+
+**Author and project context** · [Tran Anh Hai](https://github.com/trananhhai2006) · Industrial ML. See the original Vietnamese documentation below for scope and credits.
+
+---
 
 # DM26-12 · Phát hiện sản phẩm lỗi trên dây chuyền sản xuất Bosch
 
